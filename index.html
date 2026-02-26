@@ -498,6 +498,2601 @@
         }
 
     </style>
+
+    <!-- PDF.js (for PDF upload support in Handwriting Match Tool) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+      // PDF.js worker (required for rendering)
+      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
+    </script>
+
+</head>
+<body>
+    <div class="main-container">
+        <!-- Header -->
+        <div class="app-header">
+            <h1 class="app-title">Clinical Tools Suite</h1>
+
+            <!-- REQUIRED GLOBAL LINES -->
+            <div class="app-subnote">
+                All tools within Clinical Tools Suite built and maintained by Gage Ashby, OTR/L.
+            </div>
+            <div class="app-feedback">
+                Please send all feedback, suggestions, and/or requests to clinicaltoolssuite@gmail.com
+            </div>
+
+            <div class="app-selector">
+                <button class="app-btn active" onclick="switchApp('datetime', this)">Date & Time Calculator</button>
+                <button class="app-btn" onclick="switchApp('handstrength', this)">Hand Strength Norms</button>
+                <button class="app-btn" onclick="switchApp('pegnorms', this)">9-Hole Peg Test Norms</button>
+                <!-- New QuickDASH button -->
+                <button class="app-btn" onclick="switchApp('quickdash', this)">QuickDASH</button>
+                
+                
+                <button class="app-btn" onclick="switchApp('handwriting', this)">Handwriting Match Tool</button>
+<button class="app-btn" onclick="switchApp('bbt', this)">Box and Block Test Norms</button>
+                <button class="app-btn" onclick="switchApp('rom', this)">UE ROM Norms + Goals</button>
+                <!-- New Developmental Milestones button -->
+                <button class="app-btn" onclick="switchApp('milestones', this)">Developmental Milestones</button>
+            </div>
+        </div>
+
+        <!-- =========================
+             Date & Time Calculator
+             ========================= -->
+        <div id="datetimeApp" class="app-content active">
+            <h2 class="section-title">Date & Time Calculator</h2>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('difference', this)">Date Difference</button>
+                <button class="tab" onclick="switchTab('add', this)">Add/Subtract</button>
+                <button class="tab" onclick="switchTab('convert', this)">Time Conversion</button>
+                <button class="tab" onclick="switchTab('age', this)">Age Calculator</button>
+            </div>
+
+            <!-- Date Difference -->
+            <div id="difference" class="tab-content active">
+                <div class="row">
+                    <div class="input-group">
+                        <label>Start Date:</label>
+                        <input type="date" id="startDate" />
+                    </div>
+                    <div class="input-group">
+                        <label>End Date:</label>
+                        <input type="date" id="endDate" />
+                    </div>
+                </div>
+                <button class="primary" onclick="calculateDifference()">Calculate Difference</button>
+
+                <div id="differenceResult" class="result" style="display:none;">
+                    <h3>Time Difference</h3>
+                    <div class="result-grid" id="differenceGrid"></div>
+                </div>
+            </div>
+
+            <!-- Add/Subtract -->
+            <div id="add" class="tab-content">
+                <div class="row">
+                    <div class="input-group">
+                        <label>Base Date:</label>
+                        <input type="date" id="baseDate" />
+                    </div>
+                    <div class="input-group">
+                        <label>Value:</label>
+                        <input type="number" id="addValue" placeholder="Enter number" />
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Unit:</label>
+                    <select id="addUnit">
+                        <option value="days">Days</option>
+                        <option value="weeks">Weeks</option>
+                        <option value="months">Months</option>
+                        <option value="years">Years</option>
+                    </select>
+                </div>
+                <div class="button-group">
+                    <button class="toggle-btn active" id="addBtn" onclick="setOperation('add')">Add</button>
+                    <button class="toggle-btn" id="subtractBtn" onclick="setOperation('subtract')">Subtract</button>
+                </div>
+
+                <button class="primary" onclick="calculateAddSubtract()">Calculate</button>
+
+                <div id="addResult" class="result" style="display:none;">
+                    <h3>Result Date</h3>
+                    <div class="result-value" id="resultDate"></div>
+                </div>
+            </div>
+
+            <!-- Time Conversion -->
+            <div id="convert" class="tab-content">
+                <div class="row">
+                    <div class="input-group">
+                        <label>Value:</label>
+                        <input type="number" id="convertValue" placeholder="Enter value" />
+                    </div>
+                    <div class="input-group">
+                        <label>From Unit:</label>
+                        <select id="convertUnit">
+                            <option value="seconds">Seconds</option>
+                            <option value="minutes">Minutes</option>
+                            <option value="hours">Hours</option>
+                            <option value="days">Days</option>
+                            <option value="weeks">Weeks</option>
+                            <option value="months">Months</option>
+                            <option value="years">Years</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="primary" onclick="convertTime()">Convert</button>
+
+                <div id="convertResult" class="result" style="display:none;">
+                    <h3>Conversions</h3>
+                    <div class="result-grid" id="conversionGrid"></div>
+                </div>
+            </div>
+
+            <!-- Age Calculator -->
+            <div id="age" class="tab-content">
+                <div class="row">
+                    <div class="input-group">
+                        <label>Date of Birth:</label>
+                        <input type="date" id="birthDate" />
+                    </div>
+                    <div class="input-group">
+                        <label>Calculate Age At:</label>
+                        <input type="date" id="ageAtDate" />
+                    </div>
+                </div>
+
+                <button class="primary" onclick="calculateAge()">Calculate Age</button>
+
+                <div id="ageResult" class="result" style="display:none;">
+                    <h3>Your Age</h3>
+                    <div class="result-value" id="ageDisplay"></div>
+                    <div class="result-grid" id="ageGrid" style="margin-top:20px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================
+             Hand Strength Norms
+             ========================= -->
+        <div id="handstrengthApp" class="app-content">
+            <h2 class="section-title">Hand Strength Normative Values</h2>
+
+            <div class="peg-input-block" style="margin-bottom:20px;">
+                <div class="row">
+                    <div class="input-group">
+                        <label>Patient Age (18-89)</label>
+                        <input type="number" id="hsAge" min="18" max="89" placeholder="Enter age" />
+                    </div>
+                    <div class="input-group">
+                        <label>Gender</label>
+                        <select id="hsGender">
+                            <option value="">Select Gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="primary" onclick="calculateHandStrength()">Calculate Norms</button>
+            </div>
+
+            <div class="error-message" id="hsError"></div>
+
+            <div id="hsResults" class="result" style="display:none;">
+                <h3>Normative Values Results</h3>
+                <div id="patientInfo" style="text-align:center; margin-bottom:14px; font-weight:800;"></div>
+
+                <div class="strength-grid">
+                    <div class="strength-card">
+                        <h4>Grip Strength</h4>
+                        <div class="strength-value">
+                            <span>Dominant Hand</span>
+                            <span id="dominantGrip">-- lbs</span>
+                        </div>
+                        <div class="strength-value">
+                            <span>Non-Dominant Hand</span>
+                            <span id="nonDominantGrip">-- lbs</span>
+                        </div>
+                        <div class="strength-value">
+                            <span>Range (25th-75th %ile)</span>
+                            <span id="gripRange">-- lbs</span>
+                        </div>
+                    </div>
+
+                    <div class="strength-card">
+                        <h4>Pinch Strength</h4>
+                        <div class="strength-value">
+                            <span>Lateral Pinch</span>
+                            <span id="lateralPinch">-- lbs</span>
+                        </div>
+                        <div class="strength-value">
+                            <span>3-Point Pinch</span>
+                            <span id="threepointPinch">-- lbs</span>
+                        </div>
+                        <div class="strength-value">
+                            <span>2-Point Pinch</span>
+                            <span id="twopointPinch">-- lbs</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- References card for Hand Strength (always visible, half-size text) -->
+            <div class="references-card references-small">
+                <h3>References</h3>
+                <ul class="ref-list">
+                    <li>Wang, Y. C., Bohannon, R. W., Li, X., Sindhu, B., & Kapellusch, J. (2018). Hand-Grip Strength: Normative Reference Values and Equations for Individuals 18 to 85 Years of Age Residing in the United States. <em>The Journal of Orthopaedic and Sports Physical Therapy</em>, 48(9), 685–693. https://doi.org/10.2519/jospt.2018.7851</li>
+                    <li>Bohannon, R. W. (2019). Grip Strength: An Indispensable Biomarker For Older Adults. <em>Clinical Interventions in Aging</em>, 14, 1681–1691. https://doi.org/10.2147/CIA.S194543</li>
+                    <li>Mathiowetz, V., Kashman, N., Volland, G., Weber, K., Dowe, M., & Rogers, S. (1985). Grip and pinch strength: normative data for adults. <em>Archives of Physical Medicine and Rehabilitation</em>, 66(2), 69–74.</li>
+                    <li>Crosby, C. A., & Wehbé, M. A. (1994). Hand strength: Normative values. <em>The Journal of Hand Surgery</em>, 19(4), 665–670. https://doi.org/10.1016/0363-5023(94)90280-1</li>
+                    <li>American Society of Hand Therapists. (2015). <em>Clinical assessment recommendations</em> (3rd ed.). American Society of Hand Therapists.</li>
+                    <li>American Occupational Therapy Association. Standards of Practice for Occupational Therapy. <em>Am J Occup Ther</em>. 2021;75(Supplement_3):7513410030. https://doi.org/10.5014/ajot.2021.75S3004</li>
+                    <li>Shirley Ryan AbilityLab. (2014, February 7). Hand-held dynamometer / grip strength. <em>Rehabilitation Measures Database</em>. Retrieved August 27, 2025, from https://www.sralab.org/rehabilitation-measures/hand-held-dynamometer-grip-strength</li>
+                    <li>Reuben, D. B., Magasi, S., McCreath, H. E., Bohannon, R. W., Wang, Y. C., Bubela, D. J., Rymer, W. Z., Beaumont, J., Rine, R. M., Lai, J. S., & Gershon, R. C. (2013). Motor assessment using the NIH Toolbox. <em>Neurology</em>, 80(11 Suppl 3), S65–S75. https://doi.org/10.1212/WNL.0b013e3182872e01</li>
+                    <li>Gilbert, M., Thomas, J. J., & Pinardo, A. (2016). Adult Grip and Pinch Strength Norms for the Baseline Digital Dynamometer and Baseline Digital Pinch Gauge. <em>Am J Occup Ther</em>, 70(4_Supplement_1), 7011500055p1. https://doi.org/10.5014/ajot.2016.70S1-PO5079</li>
+                    <li>McQuiddy, V. A., Scheerer, C. R., Lavalley, R., McGrath, T., & Lin, L. (2015). Normative values for grip and pinch strength for 6- to 19-year-olds. <em>Archives of Physical Medicine and Rehabilitation</em>, 96(9), 1627–1633. https://doi.org/10.1016/j.apmr.2015.03.018</li>
+                    <li>Tomkinson, G. R., Lang, J. J., Rubin, L., McGrath, R., Gower, B., Boyle, T., Klug, M. G., Mayhew, A. J., Blake, H. T., Ortega, F. B., Cadenas-Sanchez, C., Magnussen, C. G., Fraser, B. J., Kidokoro, T., Liu, Y., Christensen, K., Leong, D. P., the iGRIPS group, & Hannah, M.-K. (2024, December 6). International norms for adult handgrip strength: A systematic review of data on 2.4 million adults aged 20 to 100+ years from 69 countries or territories. <em>Journal of Sport and Health Science</em>, 14, Article 101014. https://doi.org/10.1016/j.jshs.2024.101014</li>
+                    <li>Dodds, R. M., Syddall, H. E., Cooper, R., Kuh, D., Cooper, C., & Sayer, A. A. (2016). Global variation in grip strength: A systematic review and meta-analysis of normative data. <em>Age and Ageing</em>, 45(2), 209–216. https://doi.org/10.1093/ageing/afv192</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- =========================
+             9-Hole Peg Test Norms
+             ========================= -->
+        <div id="pegnormsApp" class="app-content">
+            <h2 class="section-title">9-Hole Peg Test Normative Values</h2>
+
+            <div class="peg-input-block">
+                <div class="row">
+                    <div class="input-group">
+                        <label for="pegAge">Age (years)</label>
+                        <input type="number" id="pegAge" min="3" max="100" placeholder="Enter age (3-100)" />
+                    </div>
+                    <div class="input-group">
+                        <label for="pegGender">Gender</label>
+                        <select id="pegGender">
+                            <option value="">Select Gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="primary" onclick="calculatePegNorms()">Get Normative Values</button>
+                <div class="peg-error" id="pegError"></div>
+            </div>
+
+            <div id="pegResults" class="peg-results">
+                <div id="pegResultHeader" style="text-align:center; font-weight:800; margin-bottom:12px;"></div>
+
+                <div class="peg-result-grid">
+                    <div class="peg-card">
+                        <div class="peg-hand-label">Dominant Hand</div>
+                        <div class="peg-value" id="pegDominantMean">-- sec</div>
+                        <div class="peg-range" id="pegDominantRange">--</div>
+                    </div>
+                    <div class="peg-card">
+                        <div class="peg-hand-label">Non-Dominant Hand</div>
+                        <div class="peg-value" id="pegNonDominantMean">-- sec</div>
+                        <div class="peg-range" id="pegNonDominantRange">--</div>
+                    </div>
+                </div>
+
+                <div class="peg-interpretation">
+                    <div style="font-weight:800; margin-bottom:8px;">Clinical Interpretation Guidelines</div>
+                    <div style="color:var(--muted); font-size:.98rem; line-height:1.55;">
+                        <strong>Normal Performance:</strong> Within the range shown above (±1 SD)<br />
+                        <strong>Mild Impairment:</strong> 1–2 SD above the mean<br />
+                        <strong>Moderate–Severe Impairment:</strong> &gt;2 SD above the mean
+                    </div>
+
+                    <div class="peg-cutoffs">
+                        <div class="peg-cut-item">
+                            <div class="peg-cut-label">Normal</div>
+                            <div class="peg-cut-value" id="pegNormalCut">--</div>
+                        </div>
+                        <div class="peg-cut-item">
+                            <div class="peg-cut-label">Mild</div>
+                            <div class="peg-cut-value" id="pegMildCut">--</div>
+                        </div>
+                        <div class="peg-cut-item">
+                            <div class="peg-cut-label">Impaired</div>
+                            <div class="peg-cut-value" id="pegImpairedCut">--</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- References card for 9HPT (ALWAYS VISIBLE, half-size text) -->
+            <div class="references-card references-small">
+                <h3>References</h3>
+                <ul class="ref-list">
+                    <li>Wang YC, Bohannon RW, Kapellusch J, Garg A, Gershon RC. Dexterity as measured with the 9-Hole Peg Test (9-HPT) across the age span. <em>J Hand Ther.</em> 2015;28(1):53-59.</li>
+                    <li>Mathiowetz V, Weber K, Kashman N, Volland G. Adult Norms for the Nine Hole Peg Test of Finger Dexterity. <em>Occup Ther J Res.</em> 1985;5:24-33.</li>
+                    <li>Smith YA, Hong E, Presson C. Normative and validation studies of the Nine-hole Peg Test with children. <em>Percept Mot Skills.</em> 2000;90(3):823-843.</li>
+                    <li>Grice KO, Vogel KA, Le V, Mitchell A, Muniz S, Vollmer MA. Adult norms for a commercially available Nine Hole Peg Test for finger dexterity. <em>Am J Occup Ther.</em> 2003;57(5):570-573.</li>
+                    <li>Poole JL, Burtner PA, Torres TA, et al. Measuring dexterity in children using the Nine-hole Peg Test. <em>J Hand Ther.</em> 2005;18(3):348-351.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- =========================
+             QuickDASH (NEW)
+             ========================= -->
+        <div id="bbtApp" class="app-content">
+            <h2 class="section-title">Box and Block Test (BBT) Norms</h2>
+            <div class="peg-input-block" style="margin-bottom:20px;">
+                <div class="row">
+                    <div class="input-group">
+                        <label>Age (6–100)</label>
+                        <input type="number" id="bbtAge" min="6" max="100" step="0.1" placeholder="Enter age" />
+                    </div>
+                    <div class="input-group">
+                        <label>Gender</label>
+                        <select id="bbtSex">
+                            <option value="">Select Gender</option>
+                            <option value="female">Female</option>
+                            <option value="male">Male</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="input-group">
+                        <label>Tested Hand</label>
+                        <select id="bbtHand">
+                            <option value="R">Right</option>
+                            <option value="L">Left</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Observed score (blocks/min)</label>
+                        <input type="number" id="bbtScore" min="0" max="200" step="1" placeholder="e.g., 72" />
+                    </div>
+                </div>
+                <div class="row">
+                    <button class="primary" id="bbtCalcBtn">Calculate</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Results</h3>
+                <div class="result-grid">
+                    <div><span class="label">Age bin</span><span id="bbtAgeBin" class="value">—</span></div>
+                    <div><span class="label">Reference</span><span id="bbtRef" class="value">—</span></div>
+                    <div><span class="label">Norm mean</span><span id="bbtMean" class="value">—</span></div>
+                    <div><span class="label">Norm SD</span><span id="bbtSD" class="value">—</span></div>
+                    <div><span class="label">Z-score</span><span id="bbtZ" class="value">—</span></div>
+                    <div><span class="label">Percentile</span><span id="bbtPct" class="value">—</span></div>
+                    <div><span class="label">Interpretation</span><span id="bbtBand" class="chip">—</span></div>
+                </div>
+                <p class="note">Bands: &lt;5th = very low; 5th–24th = below expected; ≥25th = within expected. Use clinical judgment.</p>
+            </div>
+
+            <div class="references-card references-small">
+                <h3>References</h3>
+                <ul class="ref-list">
+                    <li>Mathiowetz V, Volland G, Kashman N, Weber K. Adult norms for the Box and Block Test of manual dexterity. <em>Am J Occup Ther</em>. 1985;39(6):386–391. doi:10.5014/ajot.39.6.386</li>
+                    <li>Mathiowetz V, Federman Smith M, Kulas J, et al. Box and Block Test of Manual Dexterity: Norms for 6–19 year olds. <em>Can J Occup Ther</em>. 1985;52(5):241–245.</li>
+                    <li>Desrosiers J, Bravo G, Hébert R, Dutil É. Validation for elderly people: reliability, validity, and norms. <em>Arch Phys Med Rehabil</em>. 1994;75:751–755.</li>
+                    <li>Shirley Ryan AbilityLab. Rehab Measures: Box and Blocks Test. Administration procedures.</li>
+                    <li>SCIRE Professional. Box and Block Test summary with normative tables (adult and 6–19).</li>
+                </ul>
+            </div>
+        </div>
+        <div id="romApp" class="app-content">
+            <h2 class="section-title">Upper-Extremity ROM Norms + Goal Calculator</h2>
+
+            <div class="peg-input-block" style="margin-bottom:20px;">
+                <div class="row">
+                    <div class="input-group">
+                        <label>Joint / Motion</label>
+                        <select id="romJoint">
+                            <optgroup label="Cervical Spine">
+                                <option value="cerv_flex">Cervical Flexion</option>
+                                <option value="cerv_ext">Cervical Extension</option>
+                                <option value="cerv_latflex">Cervical Lateral Flexion</option>
+                                <option value="cerv_rot">Cervical Rotation</option>
+                            </optgroup>
+                            <optgroup label="Shoulder">
+                                <option value="sh_flex">Shoulder Flexion</option>
+                                <option value="sh_ext">Shoulder Extension</option>
+                                <option value="sh_abd">Shoulder Abduction</option>
+                                <option value="sh_er90">Shoulder External Rotation (90° ABD)</option>
+                                <option value="sh_ir90">Shoulder Internal Rotation (90° ABD)</option>
+                            </optgroup>
+                            <optgroup label="Elbow / Forearm">
+                                <option value="el_flex">Elbow Flexion</option>
+                                <option value="el_ext">Elbow Extension</option>
+                                <option value="fa_pron">Forearm Pronation</option>
+                                <option value="fa_sup">Forearm Supination</option>
+                            </optgroup>
+                            <optgroup label="Wrist">
+                                <option value="wr_flex">Wrist Flexion</option>
+                                <option value="wr_ext">Wrist Extension</option>
+                                <option value="wr_raddev">Wrist Radial Deviation</option>
+                                <option value="wr_ulndev">Wrist Ulnar Deviation</option>
+                            </optgroup>
+                            <optgroup label="Digits 2–5">
+                                <option value="mcp_flex">MCP Flexion (2–5)</option>
+                                <option value="pip_flex">PIP Flexion (2–5)</option>
+                                <option value="dip_flex">DIP Flexion (2–5)</option>
+                            </optgroup>
+                            <optgroup label="Thumb">
+                                <option value="th_ip_flex">Thumb IP Flexion</option>
+                                <option value="th_ip_ext">Thumb IP Extension</option>
+                                <option value="th_mcp_flex">Thumb MCP Flexion</option>
+                                <option value="th_mcp_ext">Thumb MCP Extension</option>
+                                <option value="th_cmc_palmar_abd">Thumb CMC Palmar Abduction</option>
+                                <option value="th_cmc_radial_abd">Thumb CMC Radial Abduction</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Measured ROM (°)</label>
+                        <input id="romMeasured" type="number" step="0.1" placeholder="e.g., 45" />
+                    </div>
+                </div>
+                <div class="row">
+                    <button class="primary" id="romCalcBtn" type="button" onclick="calcROM()">Calculate</button>
+                </div>
+            </div>
+
+            <div class="card" id="romResults" style="display:none">
+                <h3>Results</h3>
+                <div class="result-grid" id="romNumbers"></div>
+                <div style="margin-top:12px">
+                    <div class="label">Copyable goal text</div>
+                    <div id="romGoalText" class="value" style="user-select:all">—</div>
+                </div>
+                <div class="references-card references-small" style="margin-top:12px">
+                    <h3>References</h3>
+                    <ul class="ref-list" id="romRefs">
+                        <li>Apti A, et al. Normative values for active cervical range of motion in healthy adults. <em>Journal of Turkish Spinal Surgery</em>. 2023.</li>
+                        <li>Gill TK, Shanahan EM, Tucker GR, Buchbinder R, Hill CL. Shoulder range of movement in a community-based population. <em>BMC Musculoskeletal Disorders</em>. 2020;21:281.</li>
+                        <li>Vairo GL, Duffey ML, Owens BD, Cameron KL. Clinical descriptive measures of shoulder range of motion for a healthy, young and physically active cohort. <em>BMC Sports Sci Med Rehabil</em>. 2012;4:33.</li>
+                        <li>Norkin CC, White DJ. <em>Measurement of Joint Motion: A Guide to Goniometry</em>. F.A. Davis; 5th/6th eds.</li>
+                        <li><em>American Journal of Occupational Therapy</em> 2018 wrist ROM benchmarks used in practice; includes values originally reported by Safaee-Rad et&nbsp;al., 1990.</li>
+                        <li>American Society of Hand Therapists. <em>Clinical Assessment Recommendations</em>. 3rd ed. 2015.</li>
+                        <li>Barakat MJ, Field J, El Gamal A, et&nbsp;al. The range of movement of the thumb. <em>J Orthop Surg Res</em>. 2013;8:16.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="quickdashApp" class="app-content">
+            <h2 class="section-title">QuickDASH Calculator & Norms</h2>
+
+            <!-- Patient/context -->
+            <div class="qd-card">
+                <div class="row">
+                    <div>
+                        <label for="qdSex">Sex (for norms)</label>
+                        <select id="qdSex">
+                            <option value="">Not specified</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="qdAgeGroup">Age Group (for norms)</label>
+                        <select id="qdAgeGroup">
+                            <option value="">Not specified</option>
+                            <option value="19-34">19–34</option>
+                            <option value="35-49">35–49</option>
+                            <option value="50-64">50–64</option>
+                            <option value="65-74">65–74</option>
+                            <option value="75+">75+</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="qd-hint">Normative comparison uses the most specific group available (age &amp; sex), else sex-only, else overall mean.</div>
+            </div>
+
+            <!-- Core 11 items -->
+            <div class="qd-card">
+                <div style="font-weight:800; margin-bottom:10px;">QuickDASH (11 items)</div>
+                <div id="qdCoreItems"></div>
+                <div class="qd-hint">Score each item 1 (No difficulty) to 5 (Unable). Requires ≥10 items completed. Formula: ((sum/n) − 1) × 25.</div>
+                <div id="qdCoreWarn" class="qd-warn"></div>
+            </div>
+
+            <!-- Optional modules -->
+            <div class="qd-card">
+                <div class="qd-card" style="margin:0 0 12px 0;">
+                    <div style="font-weight:800; margin-bottom:8px;">Work Module (4 items)</div>
+                    <div id="qdWorkItems"></div>
+                    <div class="qd-hint">Requires ≥3 items completed. Same scoring formula.</div>
+                    <div id="qdWorkWarn" class="qd-warn"></div>
+                </div>
+                <div class="qd-card" style="margin:0;">
+                    <div style="font-weight:800; margin-bottom:8px;">Sports/Performing Arts Module (4 items)</div>
+                    <div id="qdSportItems"></div>
+                    <div class="qd-hint">Requires ≥3 items completed. Same scoring formula.</div>
+                    <div id="qdSportWarn" class="qd-warn"></div>
+                </div>
+            </div>
+
+            <!-- Actions + results -->
+            <div class="qd-card">
+                <div class="button-group">
+                    <button class="primary" onclick="qdCompute()">Compute Scores</button>
+                    <button class="primary" onclick="qdClear()">Clear All</button>
+                    <button class="primary" onclick="qdCopy()">Copy Summary</button>
+                </div>
+
+                <div id="qdResults" style="display:none;">
+                    <div class="result-grid">
+                        <div class="qd-pill">
+                            <div class="qd-kpi">
+                                <h4>QuickDASH Total</h4>
+                                <div class="qd-value" id="qdCoreScore">--</div>
+                            </div>
+                            <div class="qd-note" id="qdCoreCount">Items scored: --</div>
+                        </div>
+                        <div class="qd-pill">
+                            <div class="qd-kpi">
+                                <h4>Work Module</h4>
+                                <div class="qd-value" id="qdWorkScore">--</div>
+                            </div>
+                            <div class="qd-note" id="qdWorkCount">Items scored: --</div>
+                        </div>
+                        <div class="qd-pill">
+                            <div class="qd-kpi">
+                                <h4>Sport/PA Module</h4>
+                                <div class="qd-value" id="qdSportScore">--</div>
+                            </div>
+                            <div class="qd-note" id="qdSportCount">Items scored: --</div>
+                        </div>
+                    </div>
+
+                    <div class="result-grid" style="margin-top:12px;">
+                        <div class="qd-pill">
+                            <h4>Normative Comparison</h4>
+                            <div class="qd-note" id="qdNormRef">Reference: --</div>
+                            <div class="qd-value" id="qdNormMean">Mean: --</div>
+                            <div class="qd-note" id="qdNormInterp">Interpretation: --</div>
+                        </div>
+                        <div class="qd-pill">
+                            <h4>Clinical Guidance</h4>
+                            <div class="qd-note">Lower is better (0 = no disability, 100 = severe disability).</div>
+                            <div class="qd-note">Meaningful change (MCID): ~15 points (population-dependent).</div>
+                            <div class="qd-note">No official severity cutoffs; interpret in patient context.</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:12px;">
+                        <div style="font-weight:800; margin-bottom:6px;">Copyable Summary</div>
+                        <div id="qdSummary" class="qd-copy">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- References (always visible, half-size) -->
+            <div class="references-card references-small">
+                <h3>References</h3>
+                <ul class="ref-list">
+                    <li>Institute for Work &amp; Health (IWH). DASH/QuickDASH User Guides &amp; FAQ (scoring &amp; interpretation; normative summaries).</li>
+                    <li>Hunsaker FG, Cioffi DA, Amadio PC, Wright JG, Caughlin B. The American Academy of Orthopaedic Surgeons disability measures. <em>J Bone Joint Surg Am.</em> 2002. (US general population norms; sex differences.)</li>
+                    <li>Franchignoni F, Vercelli S, Giordano A, Siliotto R, Sartorio F, Bravini E, Ferriero G. Minimal clinically important difference of the QuickDASH. <em>J Orthop Sports Phys Ther.</em> 2014. (Change thresholds.)</li>
+                    <li>Population studies in Norway and Japan: low healthy QuickDASH/DASH scores, higher in females, increasing with age.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+
+        <!-- =========================
+             Handwriting Match Tool (NEW)
+             ========================= -->
+        <div id="handwritingApp" class="app-content">
+            <h2 class="section-title">Handwriting Match Tool</h2>
+
+            <div class="peg-input-block" style="margin-bottom:20px;">
+                <h3 style="color:var(--primary); margin-bottom:12px; font-size:1.05rem; letter-spacing:.2px;">Visual Similarity + Letter-level Grading (with OCR option)</h3>
+
+                <div class="row">
+                    <div class="input-group">
+                        <label>Model sample (reference)</label>
+                        <input type="file" id="hwModelFile" accept="image/*,application/pdf,.pdf" />
+                        
+                        <div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                          <label style="margin:0; font-weight:700; color:var(--muted);">PDF page (if PDF)</label>
+                          <input type="number" id="hwModelPdfPage" min="1" value="1" style="max-width:120px;" />
+                        </div>
+<div class="qd-hint">Upload a clear scan or photo of the model/exemplar.</div>
+                    </div>
+                    <div class="input-group">
+                        <label>Student / Patient sample</label>
+                        <input type="file" id="hwStudentFile" accept="image/*,application/pdf,.pdf" />
+                        
+                        <div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                          <label style="margin:0; font-weight:700; color:var(--muted);">PDF page (if PDF)</label>
+                          <input type="number" id="hwStudentPdfPage" min="1" value="1" style="max-width:120px;" />
+                        </div>
+<div class="qd-hint">Upload the patient’s attempt of the same text.</div>
+                    </div>
+                </div>
+
+                <div class="row" style="margin-top:14px;">
+                    <div class="input-group">
+                        <label>Processing options</label>
+                        <div class="qd-hint">Auto deskew, normalize brightness/contrast, crop to handwriting, rescale, and search small shifts.</div>
+                        <div style="margin-top:8px;">
+                            <label style="display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--muted);font-weight:600;">
+                                <input type="checkbox" id="hwAutoNormalize" checked /> Auto deskew + brightness/contrast normalization
+                            </label>
+                            <label style="display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--muted);font-weight:600;margin-top:6px;">
+                                <input type="checkbox" id="hwSearchShift" checked /> Allow small auto-alignment search
+                            </label>
+                            <label style="display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--muted);font-weight:600;margin-top:6px;">
+                                <input type="checkbox" id="hwInvert" /> Invert brightness (use if ink is very light)
+                            </label>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Letter-level grading</label>
+                        <div class="qd-hint">Provide expected text for best grading. If empty, an experimental OCR will try to infer characters without external models.</div>
+                        <input type="text" id="expectedText" placeholder="Expected text (optional, improves accuracy)" />
+                        <div style="margin-top:8px;">
+                            <label style="display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--muted);font-weight:600;">
+                                <input type="checkbox" id="enableOCR" /> Try heuristic OCR when expected text is empty
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-group" style="margin-top:14px;">
+                    <button class="primary" type="button" onclick="hwAnalyze()">Analyze</button>
+                    <button class="primary" type="button" onclick="hwClear()">Clear</button>
+                </div>
+
+                <div class="error-message" id="hwError" style="display:none;"></div>
+            </div>
+
+            <!-- Preview -->
+            <div class="result" id="hwPreviewCard" style="display:none;">
+                <h3>Preprocessed Previews</h3>
+                <div class="result-grid">
+                    <div class="result-item" style="text-align:left;">
+                        <div class="result-label" style="margin-bottom:6px;">Model sample</div>
+                        <canvas id="hwModelPreview" width="256" height="256" style="width:100%;max-width:256px;border-radius:10px;border:1px solid var(--border);background:#0f1319;"></canvas>
+                    </div>
+                    <div class="result-item" style="text-align:left;">
+                        <div class="result-label" style="margin-bottom:6px;">Student sample</div>
+                        <canvas id="hwStudentPreview" width="256" height="256" style="width:100%;max-width:256px;border-radius:10px;border:1px solid var(--border);background:#0f1319;"></canvas>
+                    </div>
+                </div>
+                <div class="qd-hint" id="hwDetails" style="margin-top:10px;"></div>
+            </div>
+
+            <!-- Results -->
+            <div class="result" id="hwResultsCard" style="display:none;">
+                <h3>Match Results</h3>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <div class="result-value" id="hwSimilarity">--%</div>
+                        <div class="result-label">Visual similarity (deskewed, normalized, shift-corrected)</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-value" id="hwBand">—</div>
+                        <div class="result-label">Qualitative band</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-value" id="hwDiffMean">--</div>
+                        <div class="result-label">Best mean abs. difference (0–255)</div>
+                    </div>
+                </div>
+
+                <div style="margin-top:16px;">
+                    <span class="hw-badge">Letter-level grading</span>
+                    <table id="letterTable" class="hw-table" style="display:none;">
+                        <thead>
+                            <tr><th>#</th><th>Expected/Recognized</th><th>Model glyph</th><th>Student glyph</th><th>Similarity</th></tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div id="contentAccuracy" class="qd-hint" style="margin-top:10px;"></div>
+                </div>
+
+                <div style="margin-top:12px;">
+                    <div style="font-weight:800;margin-bottom:6px;">Copyable summary</div>
+                    <div id="hwSummary" class="qd-copy">--</div>
+                </div>
+            </div>
+
+            <div class="references-card references-small">
+                <h3>Notes</h3>
+                <ul class="ref-list">
+                    <li>Letter grading uses simple segmentation + template matching. Provide expected text for best results.</li>
+                    <li>Experimental OCR does not use external models; it renders a monospace font and matches shapes. It will be less accurate than dedicated OCR engines.</li>
+                    <li>Use alongside clinical observation. Very poor photos (blur, glare, cropping) still degrade results.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- =========================
+             Developmental Milestones (NEW)
+             ========================= -->
+        <div id="milestonesApp" class="app-content">
+            <h2 class="section-title">Developmental Milestones (CDC/AAP 2022 – 75th %ile)</h2>
+
+            <!-- Input Card -->
+            <div class="peg-input-block">
+                <div class="row">
+                    <div class="input-group">
+                        <label>Child's Date of Birth</label>
+                        <input type="date" id="dmBirthDate" max="2025-08-28" />
+                    </div>
+                </div>
+                <button class="primary" onclick="dmCompute()">Calculate Milestones</button>
+                <div class="qd-warn" id="dmError" style="display:none;"></div>
+            </div>
+
+            <!-- Age Summary -->
+            <div id="dmAgeCard" class="result" style="display:none;">
+                <h3>Chronological Age</h3>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <div class="result-value" id="dmAgeY">--</div>
+                        <div class="result-label">Years</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-value" id="dmAgeM">--</div>
+                        <div class="result-label">Months</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-value" id="dmAgeD">--</div>
+                        <div class="result-label">Days</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-value" id="dmAgeTM">--</div>
+                        <div class="result-label">Total Months</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-value" id="dmAgeTD">--</div>
+                        <div class="result-label">Total Days</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screening Recommendations -->
+            <div id="dmScreen" class="result" style="display:none;">
+                <h3>Recommended Screening Due</h3>
+                <div id="dmScreenList" class="result-grid"></div>
+            </div>
+
+            <!-- Reflexes -->
+            <div id="dmReflexes" class="strength-card" style="display:none;">
+                <h4>Primitive Reflex Integration Status</h4>
+                <div id="dmReflexList"></div>
+            </div>
+
+            <!-- Milestone Domains -->
+            <div id="dmDomains" class="strength-grid" style="display:none;">
+                <div class="strength-card">
+                    <h4>Gross Motor</h4>
+                    <div id="dmGross"></div>
+                </div>
+                <div class="strength-card">
+                    <h4>Fine Motor</h4>
+                    <div id="dmFine"></div>
+                </div>
+                <div class="strength-card">
+                    <h4>Visual-Motor</h4>
+                    <div id="dmVisual"></div>
+                </div>
+                <div class="strength-card">
+                    <h4>Cognitive</h4>
+                    <div id="dmCognitive"></div>
+                </div>
+                <div class="strength-card">
+                    <h4>Language & Communication</h4>
+                    <div id="dmLanguage"></div>
+                </div>
+                <div class="strength-card">
+                    <h4>Social-Emotional</h4>
+                    <div id="dmSocial"></div>
+                </div>
+                <div class="strength-card">
+                    <h4>Self-Care & ADLs</h4>
+                    <div id="dmSelfCare"></div>
+                </div>
+            </div>
+
+            <!-- References (half-size text for compactness) -->
+            <div class="references-card references-small">
+                <h3>References</h3>
+                <ul class="ref-list">
+                    <li>CDC &amp; AAP (2022) Developmental Milestones (updated to 75th percentile benchmarks).</li>
+                    <li>AOTA Practice Standards; NBCOT guidance for pediatric screening &amp; referral.</li>
+                    <li>PDMS-2, Bayley-4, MABC-2, Denver-II, BOT-2 – common standardized assessments (age-dependent).</li>
+                </ul>
+            </div>
+        </div>
+
+    <script>
+        /* ===========
+           App Switcher
+           =========== */
+        function switchApp(appShort, btn) {
+            const map = {
+                'datetime': 'datetimeApp',
+                'handstrength': 'handstrengthApp',
+                'pegnorms': 'pegnormsApp',
+                /* added mapping for the new QuickDASH app (does not alter other apps) */
+                'quickdash': 'quickdashApp',
+                'milestones': 'milestonesApp',
+                'rom': 'romApp',
+                'bbt': 'bbtApp',
+                'handwriting': 'handwritingApp'
+            };
+
+            document.querySelectorAll('.app-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.app-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            const id = map[appShort];
+            if (id) document.getElementById(id).classList.add('active');
+        }
+
+        /* ==========
+           Tabs
+           ========== */
+        function switchTab(tabName, btn) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(tb => tb.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        /* =========================
+           Date & Time Calculator JS (UNCHANGED)
+           ========================= */
+        let currentOperation = 'add';
+
+        function calculateDifference() {
+            const start = new Date(document.getElementById('startDate').value);
+            const end = new Date(document.getElementById('endDate').value);
+
+            if (!start || !end || isNaN(start) || isNaN(end)) {
+                alert('Please select both dates');
+                return;
+            }
+
+            const diff = Math.abs(end - start);
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+            document.getElementById('differenceGrid').innerHTML = `
+                <div class="result-item">
+                    <div class="result-value">${Math.floor(days / 365.25)}</div>
+                    <div class="result-label">Years</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-value">${Math.floor(days / 30.44)}</div>
+                    <div class="result-label">Months</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-value">${Math.floor(days / 7)}</div>
+                    <div class="result-label">Weeks</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-value">${days}</div>
+                    <div class="result-label">Days</div>
+                </div>
+            `;
+            document.getElementById('differenceResult').style.display = 'block';
+        }
+
+        function setOperation(op) {
+            currentOperation = op;
+            document.getElementById('addBtn').classList.toggle('active', op === 'add');
+            document.getElementById('subtractBtn').classList.toggle('active', op === 'subtract');
+        }
+
+        function calculateAddSubtract() {
+            const base = new Date(document.getElementById('baseDate').value);
+            const value = parseInt(document.getElementById('addValue').value);
+            const unit = document.getElementById('addUnit').value;
+
+            if (!base || !value) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            let result = new Date(base);
+            const mult = currentOperation === 'add' ? 1 : -1;
+
+            if (unit === 'days') result.setDate(result.getDate() + (value * mult));
+            else if (unit === 'weeks') result.setDate(result.getDate() + (value * 7 * mult));
+            else if (unit === 'months') result.setMonth(result.getMonth() + (value * mult));
+            else if (unit === 'years') result.setFullYear(result.getFullYear() + (value * mult));
+
+            document.getElementById('resultDate').textContent = result.toLocaleDateString('en-US', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+
+            document.getElementById('addResult').style.display = 'block';
+        }
+
+        function convertTime() {
+            const value = parseFloat(document.getElementById('convertValue').value);
+            const unit = document.getElementById('convertUnit').value;
+
+            if (!value) {
+                alert('Please enter a value');
+                return;
+            }
+
+            const conversions = {
+                seconds: 1, minutes: 60, hours: 3600, days: 86400,
+                weeks: 604800, months: 2629746, years: 31556952
+            };
+
+            const seconds = value * conversions[unit];
+            const grid = document.getElementById('conversionGrid');
+            grid.innerHTML = '';
+
+            for (const [u, factor] of Object.entries(conversions)) {
+                const val = seconds / factor;
+                grid.innerHTML += `
+                    <div class="result-item">
+                        <div class="result-value">${val < 0.01 ? val.toExponential(2) : val.toFixed(2)}</div>
+                        <div class="result-label">${u}</div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('convertResult').style.display = 'block';
+        }
+
+        function calculateAge() {
+            const birth = new Date(document.getElementById('birthDate').value);
+            const ageAt = new Date(document.getElementById('ageAtDate').value);
+
+            if (!birth || !ageAt) {
+                alert('Please select both dates');
+                return;
+            }
+
+            let years = ageAt.getFullYear() - birth.getFullYear();
+            let months = ageAt.getMonth() - birth.getMonth();
+            let days = ageAt.getDate() - birth.getDate();
+
+            if (days < 0) {
+                months--;
+                days += new Date(ageAt.getFullYear(), ageAt.getMonth(), 0).getDate();
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            const totalDays = Math.floor((ageAt - birth) / (1000 * 60 * 60 * 24));
+
+            document.getElementById('ageDisplay').textContent = years + ' years, ' + months + ' months, ' + days + ' days';
+            document.getElementById('ageGrid').innerHTML = `
+                <div class="result-item">
+                    <div class="result-value">${(years * 12 + months).toLocaleString()}</div>
+                    <div class="result-label">Total Months</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-value">${Math.floor(totalDays / 7).toLocaleString()}</div>
+                    <div class="result-label">Total Weeks</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-value">${totalDays.toLocaleString()}</div>
+                    <div class="result-label">Total Days</div>
+                </div>
+            `;
+            document.getElementById('ageResult').style.display = 'block';
+        }
+
+        /* ======================
+           Hand Strength (UNCHANGED)
+           ====================== */
+        const hsNorms = {
+            "18-29": {
+                male: { grip: 108.02, nonDom: 97.22, range: "95-121", lat: 18.0, three: 15.5, two: 14.0 },
+                female: { grip: 65.85, nonDom: 59.27, range: "57-74", lat: 13.5, three: 10.0, two: 9.5 }
+            },
+            "30-39": {
+                male: { grip: 108.83, nonDom: 97.95, range: "96-122", lat: 20.5, three: 17.0, two: 16.0 },
+                female: { grip: 64.54, nonDom: 58.09, range: "56-73", lat: 14.5, three: 11.0, two: 10.5 }
+            },
+            "40-49": {
+                male: { grip: 105.81, nonDom: 95.23, range: "92-120", lat: 17.0, three: 16.0, two: 15.0 },
+                female: { grip: 65.82, nonDom: 59.24, range: "57-74", lat: 12.5, three: 10.5, two: 9.8 }
+            },
+            "50-59": {
+                male: { grip: 95.45, nonDom: 85.91, range: "81-110", lat: 15.5, three: 14.5, two: 13.5 },
+                female: { grip: 60.27, nonDom: 54.24, range: "51-69", lat: 11.5, three: 9.0, two: 8.5 }
+            },
+            "60-69": {
+                male: { grip: 86.64, nonDom: 77.98, range: "76-100", lat: 14.0, three: 13.0, two: 12.5 },
+                female: { grip: 52.44, nonDom: 47.20, range: "44-62", lat: 10.0, three: 8.0, two: 7.5 }
+            },
+            "70-79": {
+                male: { grip: 78.46, nonDom: 70.61, range: "64-87", lat: 13.0, three: 11.5, two: 11.0 },
+                female: { grip: 48.42, nonDom: 43.58, range: "38-54", lat: 9.5, three: 7.5, two: 7.0 }
+            },
+            "80-89": {
+                male: { grip: 64.77, nonDom: 58.29, range: "51-74", lat: 12.0, three: 10.0, two: 10.0 },
+                female: { grip: 39.47, nonDom: 35.52, range: "30-44", lat: 8.0, three: 6.5, two: 6.0 }
+            }
+        };
+
+        function calculateHandStrength() {
+            const age = parseInt(document.getElementById('hsAge').value);
+            const gender = document.getElementById('hsGender').value;
+
+            if (!age || age < 18 || age > 89) {
+                document.getElementById('hsError').textContent = 'Please enter age between 18-89';
+                document.getElementById('hsError').style.display = 'block';
+                return;
+            }
+
+            if (!gender) {
+                document.getElementById('hsError').textContent = 'Please select gender';
+                document.getElementById('hsError').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('hsError').style.display = 'none';
+
+            let ageGroup = '';
+            if (age <= 29) ageGroup = '18-29';
+            else if (age <= 39) ageGroup = '30-39';
+            else if (age <= 49) ageGroup = '40-49';
+            else if (age <= 59) ageGroup = '50-59';
+            else if (age <= 69) ageGroup = '60-69';
+            else if (age <= 79) ageGroup = '70-79';
+            else ageGroup = '80-89';
+
+            const norms = hsNorms[ageGroup][gender];
+
+            document.getElementById('patientInfo').textContent = 'Patient: ' + age + ' year old ' + gender + ' - Age Group: ' + ageGroup;
+            document.getElementById('dominantGrip').textContent = norms.grip.toFixed(1) + ' lbs';
+            document.getElementById('nonDominantGrip').textContent = norms.nonDom.toFixed(1) + ' lbs';
+            document.getElementById('gripRange').textContent = norms.range + ' lbs';
+            document.getElementById('lateralPinch').textContent = norms.lat.toFixed(1) + ' lbs';
+            document.getElementById('threepointPinch').textContent = norms.three.toFixed(1) + ' lbs';
+            document.getElementById('twopointPinch').textContent = norms.two.toFixed(1) + ' lbs';
+
+            document.getElementById('hsResults').style.display = 'block';
+        }
+
+        /* ==============================
+           9-Hole Peg Test Normative Data (UNCHANGED)
+           ============================== */
+        const pegNormativeData = {
+            male: {
+                '3-5': { dominant: { mean: 41.5, sd: 9.5 }, nonDominant: { mean: 45.0, sd: 10.5 } },
+                '6-8': { dominant: { mean: 25.6, sd: 4.8 }, nonDominant: { mean: 28.0, sd: 5.2 } },
+                '9-11': { dominant: { mean: 20.8, sd: 3.2 }, nonDominant: { mean: 22.5, sd: 3.8 } },
+                '12-14': { dominant: { mean: 18.5, sd: 2.5 }, nonDominant: { mean: 20.0, sd: 3.0 } },
+                '15-17': { dominant: { mean: 17.5, sd: 2.0 }, nonDominant: { mean: 19.0, sd: 2.5 } },
+                '18-20': { dominant: { mean: 17.0, sd: 1.9 }, nonDominant: { mean: 18.0, sd: 2.2 } },
+                '21-23': { dominant: { mean: 16.3, sd: 1.9 }, nonDominant: { mean: 17.4, sd: 2.2 } },
+                '24-26': { dominant: { mean: 16.3, sd: 1.9 }, nonDominant: { mean: 17.4, sd: 2.2 } },
+                '27-29': { dominant: { mean: 16.8, sd: 1.6 }, nonDominant: { mean: 17.5, sd: 1.6 } },
+                '30-32': { dominant: { mean: 16.7, sd: 2.3 }, nonDominant: { mean: 18.4, sd: 2.2 } },
+                '33-35': { dominant: { mean: 17.3, sd: 2.3 }, nonDominant: { mean: 18.4, sd: 2.2 } },
+                '36-38': { dominant: { mean: 17.3, sd: 2.3 }, nonDominant: { mean: 18.4, sd: 2.2 } },
+                '39-41': { dominant: { mean: 17.3, sd: 2.3 }, nonDominant: { mean: 18.4, sd: 2.2 } },
+                '42-44': { dominant: { mean: 18.1, sd: 2.0 }, nonDominant: { mean: 19.4, sd: 2.5 } },
+                '45-47': { dominant: { mean: 18.3, sd: 2.3 }, nonDominant: { mean: 19.5, sd: 2.5 } },
+                '48-50': { dominant: { mean: 18.5, sd: 2.3 }, nonDominant: { mean: 19.9, sd: 2.5 } },
+                '51-53': { dominant: { mean: 19.3, sd: 3.9 }, nonDominant: { mean: 20.3, sd: 3.9 } },
+                '54-56': { dominant: { mean: 19.3, sd: 3.9 }, nonDominant: { mean: 20.3, sd: 3.9 } },
+                '57-59': { dominant: { mean: 19.3, sd: 3.9 }, nonDominant: { mean: 20.7, sd: 3.0 } },
+                '60-62': { dominant: { mean: 19.7, sd: 3.0 }, nonDominant: { mean: 21.4, sd: 3.5 } },
+                '63-65': { dominant: { mean: 20.0, sd: 3.0 }, nonDominant: { mean: 22.0, sd: 3.5 } },
+                '66-68': { dominant: { mean: 20.5, sd: 3.5 }, nonDominant: { mean: 22.8, sd: 4.6 } },
+                '69-71': { dominant: { mean: 21.2, sd: 4.5 }, nonDominant: { mean: 23.0, sd: 5.7 } },
+                '72-74': { dominant: { mean: 22.2, sd: 4.5 }, nonDominant: { mean: 24.0, sd: 5.7 } },
+                '75+': { dominant: { mean: 30.1, sd: 9.9 }, nonDominant: { mean: 32.8, sd: 10.8 } }
+            },
+            female: {
+                '3-5': { dominant: { mean: 38.5, sd: 6.5 }, nonDominant: { mean: 42.0, sd: 8.0 } },
+                '6-8': { dominant: { mean: 23.4, sd: 3.9 }, nonDominant: { mean: 25.8, sd: 4.3 } },
+                '9-11': { dominant: { mean: 19.2, sd: 2.8 }, nonDominant: { mean: 21.0, sd: 3.2 } },
+                '12-14': { dominant: { mean: 17.0, sd: 2.2 }, nonDominant: { mean: 18.5, sd: 2.5 } },
+                '15-17': { dominant: { mean: 16.0, sd: 1.8 }, nonDominant: { mean: 17.5, sd: 2.0 } },
+                '18-20': { dominant: { mean: 15.8, sd: 1.9 }, nonDominant: { mean: 17.2, sd: 2.0 } },
+                '21-23': { dominant: { mean: 15.0, sd: 2.2 }, nonDominant: { mean: 16.2, sd: 2.4 } },
+                '24-26': { dominant: { mean: 15.0, sd: 2.2 }, nonDominant: { mean: 16.2, sd: 2.4 } },
+                '27-29': { dominant: { mean: 15.8, sd: 2.2 }, nonDominant: { mean: 17.2, sd: 2.3 } },
+                '30-32': { dominant: { mean: 16.3, sd: 1.9 }, nonDominant: { mean: 17.4, sd: 2.0 } },
+                '33-35': { dominant: { mean: 16.3, sd: 1.9 }, nonDominant: { mean: 17.4, sd: 2.0 } },
+                '36-38': { dominant: { mean: 16.3, sd: 1.9 }, nonDominant: { mean: 17.4, sd: 2.0 } },
+                '39-41': { dominant: { mean: 16.3, sd: 1.9 }, nonDominant: { mean: 17.4, sd: 2.0 } },
+                '42-44': { dominant: { mean: 16.5, sd: 1.6 }, nonDominant: { mean: 17.3, sd: 2.0 } },
+                '45-47': { dominant: { mean: 16.8, sd: 1.3 }, nonDominant: { mean: 17.8, sd: 2.0 } },
+                '48-50': { dominant: { mean: 16.8, sd: 1.3 }, nonDominant: { mean: 18.6, sd: 2.0 } },
+                '51-53': { dominant: { mean: 17.3, sd: 3.0 }, nonDominant: { mean: 18.1, sd: 2.5 } },
+                '54-56': { dominant: { mean: 17.3, sd: 3.0 }, nonDominant: { mean: 18.1, sd: 2.5 } },
+                '57-59': { dominant: { mean: 18.0, sd: 2.6 }, nonDominant: { mean: 20.1, sd: 2.2 } },
+                '60-62': { dominant: { mean: 17.8, sd: 2.0 }, nonDominant: { mean: 19.4, sd: 2.2 } },
+                '63-65': { dominant: { mean: 18.4, sd: 2.3 }, nonDominant: { mean: 20.6, sd: 2.3 } },
+                '66-68': { dominant: { mean: 19.5, sd: 2.7 }, nonDominant: { mean: 21.3, sd: 3.0 } },
+                '69-71': { dominant: { mean: 20.2, sd: 2.6 }, nonDominant: { mean: 22.0, sd: 3.3 } },
+                '72-74': { dominant: { mean: 21.0, sd: 3.1 }, nonDominant: { mean: 23.0, sd: 3.5 } },
+                '75+': { dominant: { mean: 23.1, sd: 4.1 }, nonDominant: { mean: 24.0, sd: 5.3 } }
+            }
+        };
+
+        function getPegAgeRange(age) {
+            if (age >= 3 && age <= 5) return '3-5';
+            if (age >= 6 && age <= 8) return '6-8';
+            if (age >= 9 && age <= 11) return '9-11';
+            if (age >= 12 && age <= 14) return '12-14';
+            if (age >= 15 && age <= 17) return '15-17';
+            if (age >= 18 && age <= 20) return '18-20';
+            if (age >= 21 && age <= 23) return '21-23';
+            if (age >= 24 && age <= 26) return '24-26';
+            if (age >= 27 && age <= 29) return '27-29';
+            if (age >= 30 && age <= 32) return '30-32';
+            if (age >= 33 && age <= 35) return '33-35';
+            if (age >= 36 && age <= 38) return '36-38';
+            if (age >= 39 && age <= 41) return '39-41';
+            if (age >= 42 && age <= 44) return '42-44';
+            if (age >= 45 && age <= 47) return '45-47';
+            if (age >= 48 && age <= 50) return '48-50';
+            if (age >= 51 && age <= 53) return '51-53';
+            if (age >= 54 && age <= 56) return '54-56';
+            if (age >= 57 && age <= 59) return '57-59';
+            if (age >= 60 && age <= 62) return '60-62';
+            if (age >= 63 && age <= 65) return '63-65';
+            if (age >= 66 && age <= 68) return '66-68';
+            if (age >= 69 && age <= 71) return '69-71';
+            if (age >= 72 && age <= 74) return '72-74';
+            if (age >= 75) return '75+';
+            return null;
+        }
+
+        function calculatePegNorms() {
+            const ageInput = document.getElementById('pegAge');
+            const genderInput = document.getElementById('pegGender');
+            const pegErrorDiv = document.getElementById('pegError');
+            const pegResultsDiv = document.getElementById('pegResults');
+
+            pegErrorDiv.style.display = 'none';
+            pegErrorDiv.textContent = '';
+            pegResultsDiv.classList.remove('show');
+
+            const age = parseInt(ageInput.value);
+            const gender = genderInput.value;
+
+            if (!age || age < 3 || age > 100) {
+                pegErrorDiv.textContent = 'Please enter a valid age between 3 and 100 years.';
+                pegErrorDiv.style.display = 'block';
+                return;
+            }
+            if (!gender) {
+                pegErrorDiv.textContent = 'Please select a gender.';
+                pegErrorDiv.style.display = 'block';
+                return;
+            }
+
+            const ageRange = getPegAgeRange(age);
+            if (!ageRange) {
+                pegErrorDiv.textContent = 'Unable to find normative data for this age.';
+                pegErrorDiv.style.display = 'block';
+                return;
+            }
+
+            const norms = pegNormativeData[gender][ageRange];
+            if (!norms) {
+                pegErrorDiv.textContent = 'No normative data available for this combination.';
+                pegErrorDiv.style.display = 'block';
+                return;
+            }
+
+            document.getElementById('pegResultHeader').textContent =
+                `Normative Values for ${age}-year-old ${gender === 'male' ? 'Male' : 'Female'}`;
+
+            document.getElementById('pegDominantMean').textContent =
+                `${norms.dominant.mean.toFixed(1)} sec`;
+            document.getElementById('pegDominantRange').textContent =
+                `Normal range: ${(norms.dominant.mean - norms.dominant.sd).toFixed(1)} - ${(norms.dominant.mean + norms.dominant.sd).toFixed(1)} sec`;
+
+            document.getElementById('pegNonDominantMean').textContent =
+                `${norms.nonDominant.mean.toFixed(1)} sec`;
+            document.getElementById('pegNonDominantRange').textContent =
+                `Normal range: ${(norms.nonDominant.mean - norms.nonDominant.sd).toFixed(1)} - ${(norms.nonDominant.mean + norms.nonDominant.sd).toFixed(1)} sec`;
+
+            const normalCut = `<${(norms.dominant.mean + norms.dominant.sd).toFixed(1)} sec`;
+            const mildCut = `${(norms.dominant.mean + norms.dominant.sd).toFixed(1)} - ${(norms.dominant.mean + 2 * norms.dominant.sd).toFixed(1)} sec`;
+            const impairedCut = `> ${(norms.dominant.mean + 2 * norms.dominant.sd).toFixed(1)} sec`;
+
+            document.getElementById('pegNormalCut').textContent = normalCut;
+            document.getElementById('pegMildCut').textContent = mildCut;
+            document.getElementById('pegImpairedCut').textContent = impairedCut;
+
+            pegResultsDiv.classList.add('show');
+        }
+
+        // Initialize convenience defaults (UNCHANGED for existing tools)
+        window.onload = function(){
+            const today = new Date().toISOString().split('T')[0];
+            const endDateElem = document.getElementById('endDate');
+            const ageAtDateElem = document.getElementById('ageAtDate');
+            if (endDateElem) endDateElem.value = today;
+            if (ageAtDateElem) ageAtDateElem.value = today;
+
+            // Render QuickDASH items on load (new; does not affect other tools)
+            qdRender();
+        };
+
+        /* ============================
+           QuickDASH (NEW - added only)
+           ============================ */
+
+        // Normative dataset (concise, contextual)
+        const qdNorms = {
+            overall: { label: "General adult population", mean: 10.9 },
+            sex: {
+                male:   { label: "Adult males (general)", mean: 7.6  },
+                female: { label: "Adult females (general)", mean: 13.1 }
+            },
+            age: {
+                "19-34": { label: "Age 19–34 (general)", mean: 6.3 },
+                "35-49": { label: "Age 35–49 (general)", mean: 9.0 },
+                "50-64": { label: "Age 50–64 (general)", mean: 12.0 },
+                "65-74": { label: "Age 65–74 (general)", mean: 15.0 },
+                "75+":   { label: "Age 75+ (general)",   mean: 19.3 }
+            }
+        };
+
+        const QD_CORE = [
+            "Open a tight or new jar",
+            "Do heavy household chores (e.g., wash walls, floors)",
+            "Carry a shopping bag or briefcase",
+            "Wash your back",
+            "Use a knife to cut food",
+            "Recreational activities that require some force or impact through arm, shoulder or hand (e.g., golf, hammering, tennis, etc.)",
+            "During the past week, to what extent has your arm, shoulder or hand problem interfered with your normal social activities with family, friends, neighbors or groups?",
+            "During the past week, were you limited in your work or other regular daily activities as a result of your arm, shoulder or hand problem?",
+            "Arm, shoulder or hand pain",
+            "Tingling (pins and needles) in your arm, shoulder or hand",
+            "During the past week, how much difficulty have you had sleeping because of the pain in your arm, shoulder or hand?"
+        ];
+        const QD_WORK = [
+            "Using usual technique for work duties",
+            "Doing usual work activities",
+            "Doing work as well as you would like",
+            "Spending usual amount of time doing your work"
+        ];
+        const QD_SPORT = [
+            "Using usual technique for playing your instrument or sport",
+            "Playing your musical instrument or sport",
+            "Playing your instrument or sport as well as you would like",
+            "Spending usual amount of time practicing/playing your instrument or sport"
+        ];
+
+        function qdItemHTML(prefix, text, idx){
+            const id = `${prefix}_${idx}`;
+            return `
+                <div class="qd-card" style="margin:0 0 10px 0;">
+                    <div style="font-weight:700;">${idx+1}. ${text}</div>
+                    <div class="qd-scale" role="radiogroup" aria-label="${text}">
+                        ${[1,2,3,4,5].map(v => `
+                            <input type="radio" id="${id}_${v}" name="${id}" value="${v}">
+                            <label for="${id}_${v}" title="${v===1?'No difficulty':v===5?'Unable':''}">
+                                ${v}
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div class="qd-hint">1 = No difficulty / No symptom ••• 5 = Unable / Extreme</div>
+                </div>
+            `;
+        }
+
+        function qdRender(){
+            const core = document.getElementById('qdCoreItems');
+            core.innerHTML = QD_CORE.map((t,i)=>qdItemHTML('qdcore',t,i)).join('');
+            const work = document.getElementById('qdWorkItems');
+            work.innerHTML = QD_WORK.map((t,i)=>qdItemHTML('qdwork',t,i)).join('');
+            const sport = document.getElementById('qdSportItems');
+            sport.innerHTML = QD_SPORT.map((t,i)=>qdItemHTML('qdsport',t,i)).join('');
+        }
+
+        function qdGetScore(prefix, required){
+            const inputs = Array.from(document.querySelectorAll(`input[name^="${prefix}_"]`));
+            const byItem = {};
+            inputs.forEach(inp=>{
+                const m = inp.name.match(/_(\d+)$/);
+                if(!m) return;
+                const idx = +m[1];
+                if(inp.checked){ byItem[idx] = +inp.value; }
+            });
+            const answered = Object.keys(byItem).length;
+            const warnId = (prefix==='qdcore') ? 'qdCoreWarn' : (prefix==='qdwork' ? 'qdWorkWarn' : 'qdSportWarn');
+            const warnEl = document.getElementById(warnId);
+            warnEl.style.display = 'none';
+            if(answered < required){
+                warnEl.textContent = `Please score at least ${required} item(s) for this section. Currently: ${answered}.`;
+                warnEl.style.display = 'block';
+                return { ok:false, answered, score:null };
+            }
+            const sum = Object.values(byItem).reduce((a,b)=>a+b,0);
+            const score = ((sum/answered) - 1) * 25;
+            return { ok:true, answered, score: Math.round(score*10)/10 };
+        }
+
+        function qdBestNorm(){
+            const sex = document.getElementById('qdSex').value;
+            const age = document.getElementById('qdAgeGroup').value;
+            if(age && qdNorms.age[age]) return qdNorms.age[age];
+            if(sex && qdNorms.sex[sex]) return qdNorms.sex[sex];
+            return qdNorms.overall;
+        }
+
+        function qdInterpret(mean, score){
+            if(score==null || isNaN(score)) return "—";
+            if(score <= Math.max(5, mean - 5)) return "Near minimal disability; close to healthy norms.";
+            if(score <= mean + 10) return "Mild–moderate difficulty vs norms.";
+            if(score <= mean + 30) return "Moderate–marked difficulty vs norms.";
+            return "Severe difficulty vs norms; likely significant functional impact.";
+        }
+
+        function qdCompute(){
+            const core = qdGetScore('qdcore', 10); // ≥10/11
+            const work = qdGetScore('qdwork', 3);  // ≥3/4
+            const sport = qdGetScore('qdsport', 3);// ≥3/4
+
+            document.getElementById('qdResults').style.display = 'block';
+
+            document.getElementById('qdCoreScore').textContent  = core.ok ? `${core.score}` : '--';
+            document.getElementById('qdCoreCount').textContent  = `Items scored: ${core.answered} / 11`;
+            document.getElementById('qdWorkScore').textContent  = work.ok ? `${work.score}` : '--';
+            document.getElementById('qdWorkCount').textContent  = `Items scored: ${work.answered} / 4`;
+            document.getElementById('qdSportScore').textContent = sport.ok ? `${sport.score}` : '--';
+            document.getElementById('qdSportCount').textContent = `Items scored: ${sport.answered} / 4`;
+
+            const norm = qdBestNorm();
+            document.getElementById('qdNormRef').textContent  = `Reference: ${norm.label}`;
+            document.getElementById('qdNormMean').textContent = `Mean: ${norm.mean.toFixed(1)}`;
+            const interp = core.ok ? qdInterpret(norm.mean, core.score) : "—";
+            document.getElementById('qdNormInterp').textContent = `Interpretation: ${interp}`;
+
+            const sex = document.getElementById('qdSex').value || '—';
+            const age = document.getElementById('qdAgeGroup').value || '—';
+            const summary = [
+                `QuickDASH Summary`,
+                `-----------------`,
+                `Patient context: Sex=${sex}, AgeGroup=${age}`,
+                `QuickDASH (11): ${core.ok ? core.score : '—'}  (items ${core.answered}/11)`,
+                `Work module:    ${work.ok ? work.score : '—'}  (items ${work.answered}/4)`,
+                `Sport/PA:       ${sport.ok ? sport.score : '—'}  (items ${sport.answered}/4)`,
+                ``,
+                `Norm reference: ${norm.label} (mean ${norm.mean.toFixed(1)})`,
+                `Interp: ${interp}`,
+                ``,
+                `Notes: Lower is better (0=no disability, 100=severe).`,
+                `A change ≈ ≥15 points is often clinically meaningful (MCID; population-dependent).`,
+                `No official severity cutoffs—interpret in context of norms and goals.`
+            ].join('\n');
+            document.getElementById('qdSummary').textContent = summary;
+        }
+
+        function qdClear(){
+            document.querySelectorAll('#quickdashApp input[type="radio"]').forEach(r=>r.checked=false);
+            document.getElementById('qdSex').value = '';
+            document.getElementById('qdAgeGroup').value = '';
+            ['qdCoreWarn','qdWorkWarn','qdSportWarn'].forEach(id=>{
+                const el = document.getElementById(id); el.style.display='none';
+            });
+            document.getElementById('qdResults').style.display='none';
+            document.getElementById('qdSummary').textContent='--';
+        }
+
+        function qdCopy(){
+            const text = document.getElementById('qdSummary').textContent || '';
+            if(!text.trim()) return;
+            navigator.clipboard.writeText(text).then(()=>{
+                alert('Summary copied to clipboard.');
+            },()=>{
+                const ta = document.createElement('textarea');
+                ta.value = text; document.body.appendChild(ta);
+                ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+                alert('Summary copied to clipboard.');
+            });
+        }
+    
+        /* ============================
+           Developmental Milestones (NEW) - vanilla JS port
+           ============================ */
+
+        const dmData = {
+            primitiveReflexes: [
+                { name: "Moro Reflex", present: "Birth", integrates: "4-6 months", clinical: "Persistence indicates CNS dysfunction" },
+                { name: "Rooting Reflex", present: "Birth", integrates: "3-4 months", clinical: "Assists with feeding" },
+                { name: "Sucking Reflex", present: "Birth", integrates: "3-4 months", clinical: "Essential for nutrition" },
+                { name: "Palmar Grasp", present: "25 weeks gestation", integrates: "5-6 months", clinical: "Precursor to voluntary grasp" },
+                { name: "Plantar Grasp", present: "25 weeks gestation", integrates: "9-12 months", clinical: "Related to standing development" },
+                { name: "Asymmetric Tonic Neck (ATNR)", present: "Birth", integrates: "5-7 months", clinical: "Retention impacts coordination & reading" },
+                { name: "Symmetric Tonic Neck (STNR)", present: "6-9 months", integrates: "9-11 months", clinical: "Transition to crawling" },
+                { name: "Tonic Labyrinthine (TLR)", present: "Birth", integrates: "3.5 years", clinical: "Affects muscle tone & balance" },
+                { name: "Babinski Reflex", present: "Birth", integrates: "12-24 months", clinical: "Presence after 2 years indicates corticospinal dysfunction" },
+                { name: "Stepping Reflex", present: "Birth", integrates: "2 months", clinical: "Precursor to walking" },
+                { name: "Landau Reflex", present: "3 months", integrates: "12-24 months", clinical: "Postural control development" },
+                { name: "Parachute Reflex", present: "8-10 months", integrates: "Persists", clinical: "Protective response" }
+            ],
+            grossMotor: {
+                "0-2": ["Lifts head briefly when prone", "Startles to loud sounds", "Makes jerky arm movements"],
+                "2-4": ["Lifts head 45° when prone", "Pushes up on forearms", "Head lag decreasing when pulled to sit"],
+                "4-6": ["Rolls tummy to back", "Sits with hand support", "Good head control", "Bears weight on legs with support"],
+                "6-9": ["Sits without support", "Rolls both directions", "Gets into sitting position", "Crawls", "Pulls to stand"],
+                "9-12": ["Cruises furniture", "Stands alone briefly", "Takes first independent steps", "Crawls up stairs"],
+                "12-15": ["Walks independently", "Crawls upstairs", "Kicks ball while standing", "Stoops and recovers"],
+                "15-18": ["Walks backwards", "Climbs onto furniture", "Walks up steps with hand held", "Runs stiffly"],
+                "18-24": ["Runs easily", "Walks up/down stairs with rail", "Jumps in place", "Throws ball overhand", "Kicks ball forward"],
+                "24-30": ["Jumps with both feet leaving ground", "Stands on one foot briefly", "Pedals tricycle", "Walks on tiptoes"],
+                "30-36": ["Runs smoothly with speed changes", "Alternates feet on stairs", "Rides tricycle", "Catches large ball"],
+                "36-48": ["Hops on one foot", "Stands on one foot 5+ seconds", "Catches bounced ball", "Throws ball overhand 10 feet"],
+                "48-60": ["Skips alternating feet", "Stands on one foot 10+ seconds", "Rides bike with training wheels", "Somersaults"],
+                "60-72": ["Rides bicycle without training wheels", "Jumps rope", "Learns to swim", "Organized sports participation"],
+                "72-96": ["Smooth coordinated movements", "Advanced sports skills", "Good balance and agility"],
+                "96-144": ["Complex sport skills", "Adult-like coordination", "Temporary awkwardness during growth spurts"],
+                "144-216": ["Mature motor patterns", "Advanced athletic capabilities", "Adult-level motor control"]
+            },
+            fineMotor: {
+                "0-2": ["Hands fisted", "Reflexive grasp", "Regards own hands"],
+                "2-4": ["Hands open more", "Brings hands to mouth", "Bats at toys"],
+                "4-6": ["Reaches for objects", "Transfers hand to hand", "Raking grasp begins"],
+                "6-9": ["Raking grasp for small objects", "Index finger pointing", "Purposeful release emerging", "Finger feeds"],
+                "9-12": ["Mature pincer grasp", "Points with index finger", "Removes socks", "Stacks 2-3 blocks", "Puts objects in container"],
+                "12-15": ["Stacks 3-4 blocks", "Scribbles spontaneously", "Turns pages", "Uses spoon with spilling"],
+                "15-18": ["Stacks 4-6 blocks", "Points to pictures", "Dumps objects from container", "Holds crayon with fist"],
+                "18-24": ["Stacks 6-8 blocks", "Strings large beads", "Copies vertical line", "Uses spoon well", "Turns single pages"],
+                "24-30": ["Stacks 8+ blocks", "Copies horizontal line and circle", "Snips with scissors", "Self-feeds with fork"],
+                "30-36": ["Copies cross", "Cuts paper with scissors", "Holds pencil with fingers", "Dresses/undresses with help"],
+                "36-48": ["Copies square", "Cuts along lines", "Buttons large buttons", "Tripod grasp on pencil", "Colors within lines"],
+                "48-60": ["Copies triangle", "Cuts out simple shapes", "Writes name", "Ties shoes with help", "Colors neatly"],
+                "60-72": ["Copies diamond", "Mature pencil grasp", "Writes letters and numbers", "Ties shoes independently"],
+                "72-96": ["Neat handwriting", "Complex drawings", "Uses tools skillfully", "Detailed artistic abilities"],
+                "96-144": ["Cursive writing", "Advanced construction", "Fine detailed work", "Musical instrument skills"],
+                "144-216": ["Adult-level dexterity", "Complex tool use", "Professional skill development"]
+            },
+            visualMotor: {
+                "0-3": ["Visually tracks to midline", "Focuses on faces", "Follows moving objects 180°"],
+                "3-6": ["Visually tracks across midline", "Reaches for seen objects", "Eye-hand coordination emerging"],
+                "6-12": ["Depth perception developing", "Picks up small objects", "Places objects precisely"],
+                "12-24": ["Stacks blocks", "Places shapes in sorter", "Scribbles with intent"],
+                "24-36": ["Completes 3-4 piece puzzles", "Copies circle", "Matches colors"],
+                "36-48": ["Copies cross and square", "Completes 4-8 piece puzzles", "Draws person with 2-4 parts"],
+                "48-60": ["Copies triangle", "Draws person with 6+ parts", "Completes 12+ piece puzzles"],
+                "60-84": ["Copies diamond", "Draws detailed pictures", "Good spatial awareness"],
+                "84-144": ["Complex visual-motor integration", "Detailed drawings", "Advanced spatial skills"],
+                "144-216": ["Adult-level visual-motor coordination", "Professional artistic abilities"]
+            },
+            cognitive: {
+                "0-3": ["Recognizes familiar faces", "Responds to sounds", "Shows interest in faces"],
+                "3-6": ["Explores objects with hands and mouth", "Shows curiosity", "Recognizes familiar people"],
+                "6-12": ["Object permanence develops", "Explores cause and effect", "Imitates actions"],
+                "12-24": ["Follows simple commands", "Points to named objects", "Pretend play begins"],
+                "24-36": ["Sorts by shape and color", "Follows 2-step commands", "Understands 'mine'"],
+                "36-48": ["Counts to 10", "Names colors", "Understands concepts (big/small)"],
+                "48-60": ["Counts objects", "Understands time concepts", "Tells stories"],
+                "60-84": ["Reads simple words", "Basic math skills", "Logical thinking"],
+                "84-144": ["Abstract thinking", "Problem solving", "Academic skills develop"],
+                "144-216": ["Complex reasoning", "Future planning", "Adult cognitive abilities"]
+            },
+            language: {
+                "0-3": ["Cries differently for needs", "Coos", "Smiles socially"],
+                "3-6": ["Laughs", "Babbles", "Responds to name"],
+                "6-12": ["Says 'mama/dada'", "Understands 'no'", "Waves bye-bye"],
+                "12-18": ["2-6 words", "Points to wants", "Follows simple commands"],
+                "18-24": ["50+ words", "2-word phrases", "Points to body parts"],
+                "24-36": ["200+ words", "3-word sentences", "Uses pronouns"],
+                "36-48": ["1000+ words", "4-5 word sentences", "Tells stories"],
+                "48-60": ["Complex sentences", "Understands grammar", "Asks questions"],
+                "60-84": ["Adult-like speech", "Reads independently", "Writes stories"],
+                "84-144": ["Abstract language", "Complex writing", "Second language learning"],
+                "144-216": ["Sophisticated vocabulary", "Professional communication"]
+            },
+            socialEmotional: {
+                "0-3": ["Social smile", "Enjoys interaction", "Calms to familiar voice"],
+                "3-6": ["Laughs", "Shows excitement", "Distinguishes strangers"],
+                "6-12": ["Stranger anxiety", "Shows affection", "Plays peek-a-boo"],
+                "12-24": ["Separation anxiety", "Shows empathy", "Parallel play"],
+                "24-36": ["Plays alongside others", "Shows defiance", "Expresses emotions"],
+                "36-48": ["Cooperative play", "Takes turns", "Shows independence"],
+                "48-60": ["Plays with rules", "Makes friends", "Understands feelings"],
+                "60-84": ["Team activities", "Best friends", "Emotional regulation"],
+                "84-144": ["Peer relationships important", "Identity formation", "Complex emotions"],
+                "144-216": ["Intimate relationships", "Career identity", "Adult emotional maturity"]
+            },
+            selfCare: {
+                "0-6": ["Breastfeeds/bottle feeds", "Sleep cycles developing"],
+                "6-12": ["Finger feeds", "Holds bottle", "Sleeps through night"],
+                "12-24": ["Uses spoon", "Drinks from cup", "Helps with dressing"],
+                "24-36": ["Uses fork", "Washes hands", "Toilet training begins"],
+                "36-48": ["Dresses with help", "Brushes teeth with help", "Toilet trained day"],
+                "48-60": ["Dresses independently", "Bathes with supervision", "Night dryness"],
+                "60-84": ["Complete self-care", "Helps with chores", "Manages belongings"],
+                "84-144": ["Personal hygiene", "Meal preparation", "Money management"],
+                "144-216": ["Complete independence", "Life skills mastery"]
+            }
+        };
+
+        function dmCalcAge(birthStr){
+            const birth = new Date(birthStr);
+            const today = new Date();
+            let years = today.getFullYear() - birth.getFullYear();
+            let months = today.getMonth() - birth.getMonth();
+            let days = today.getDate() - birth.getDate();
+            if (days < 0) { months--; days += new Date(today.getFullYear(), today.getMonth(), 0).getDate(); }
+            if (months < 0) { years--; months += 12; }
+            const totalMonths = years * 12 + months;
+            const totalDays = Math.floor((today - birth) / (1000 * 60 * 60 * 24));
+            return { years, months, days, totalMonths, totalDays };
+        }
+
+        function dmGetAgeRange(totalMonths){
+            if (totalMonths < 2) return "0-2";
+            if (totalMonths < 3) return "0-3";
+            if (totalMonths < 4) return "2-4";
+            if (totalMonths < 6) return { motor: "4-6", other: "3-6" };
+            if (totalMonths < 9) return { motor: "6-9", other: "6-12" };
+            if (totalMonths < 12) return { motor: "9-12", other: "6-12" };
+            if (totalMonths < 15) return { motor: "12-15", other: "12-18" };
+            if (totalMonths < 18) return { motor: "15-18", other: "12-18" };
+            if (totalMonths < 24) return { motor: "18-24", other: "18-24" };
+            if (totalMonths < 30) return { motor: "24-30", other: "24-36" };
+            if (totalMonths < 36) return { motor: "30-36", other: "24-36" };
+            if (totalMonths < 48) return { motor: "36-48", other: "36-48" };
+            if (totalMonths < 60) return { motor: "48-60", other: "48-60" };
+            if (totalMonths < 72) return { motor: "60-72", other: "60-84" };
+            if (totalMonths < 84) return { motor: "72-96", other: "60-84" };
+            if (totalMonths < 96) return { motor: "72-96", other: "84-144" };
+            if (totalMonths < 144) return { motor: "96-144", other: "84-144" };
+            return { motor: "144-216", other: "144-216" };
+        }
+
+        function dmGetRelevantReflexes(totalMonths){
+            return dmData.primitiveReflexes.map(reflex => {
+                const intStr = reflex.integrates;
+                const integrateAge = intStr === "Persists" ? Infinity :
+                    (function(){
+                        const dash = intStr.split("-")[1];
+                        if (dash && dash.trim().startsWith("6")) return 6;
+                        const first = intStr.split(" ")[0];
+                        const n = parseInt(dash || first);
+                        return isNaN(n) ? 24 : n;
+                    })();
+                let status = "Not Yet Present";
+                let cls = "var(--muted)";
+                if (intStr === "Persists"){
+                    const presentAge = parseInt(reflex.present.split(" ")[0]) || 0;
+                    if (totalMonths >= presentAge){ status = "Should Be Present (Protective)"; cls = "#22c55e"; }
+                } else if (totalMonths > integrateAge + 2){
+                    status = "Should Be Integrated - RED FLAG if present"; cls = "#ef4444";
+                } else if (totalMonths > integrateAge){
+                    status = "Should Be Integrating"; cls = "#f59e0b";
+                } else if (totalMonths >= 0){
+                    status = "Normal if Present"; cls = "#22c55e";
+                }
+                return { ...reflex, status, color: cls };
+            });
+        }
+
+        function dmScreening(totalMonths){
+            const out = [];
+            if (totalMonths >= 9 && totalMonths < 10) out.push({ age: "9 months", type: "General developmental screening" });
+            if (totalMonths >= 18 && totalMonths < 19) out.push({ age: "18 months", type: "General developmental + Autism screening" });
+            if (totalMonths >= 24 && totalMonths < 25) out.push({ age: "24 months", type: "Autism screening" });
+            if (totalMonths >= 30 && totalMonths < 31) out.push({ age: "30 months", type: "General developmental screening" });
+            return out;
+        }
+
+        function dmListToHTML(items){
+            if(!items || !items.length) return '<div class="qd-note">No items for this age range.</div>';
+            return items.map(t => `<div class="strength-value"><span></span><span>${t}</span></div>`).join('');
+        }
+
+        function dmCompute(){
+            const dob = document.getElementById('dmBirthDate').value;
+            const err = document.getElementById('dmError');
+            if (!dob){
+                err.textContent = "Please select a valid date of birth.";
+                err.style.display = 'block';
+                return;
+            }
+            err.style.display = 'none';
+
+            const age = dmCalcAge(dob);
+            // Age card
+            document.getElementById('dmAgeY').textContent = age.years;
+            document.getElementById('dmAgeM').textContent = age.months;
+            document.getElementById('dmAgeD').textContent = age.days;
+            document.getElementById('dmAgeTM').textContent = age.totalMonths;
+            document.getElementById('dmAgeTD').textContent = age.totalDays.toLocaleString();
+            document.getElementById('dmAgeCard').style.display = 'block';
+
+            // Screenings
+            const recs = dmScreening(age.totalMonths);
+            const recList = document.getElementById('dmScreenList');
+            recList.innerHTML = recs.length ? recs.map(r => `
+                <div class="result-item">
+                    <div class="result-value">${r.age}</div>
+                    <div class="result-label">${r.type}</div>
+                </div>
+            `).join('') : '<div class="qd-note">No specific screenings due at this age by schedule.</div>';
+            document.getElementById('dmScreen').style.display = 'block';
+
+            // Ranges
+            const rng = dmGetAgeRange(age.totalMonths);
+            const motorRange = typeof rng === 'string' ? rng : rng.motor;
+            const otherRange = typeof rng === 'string' ? rng : rng.other;
+
+            // Reflexes
+            const reflexes = dmGetRelevantReflexes(age.totalMonths);
+            const refEl = document.getElementById('dmReflexList');
+            refEl.innerHTML = reflexes.map(r => `
+                <div class="strength-value" style="border-left-color:${r.color}">
+                    <span>${r.name} <span class="qd-note" style="margin-left:6px;">(Present: ${r.present} • Integrates: ${r.integrates})</span></span>
+                    <span style="color:${r.color}; font-weight:800;">${r.status}</span>
+                </div>
+                <div class="qd-note" style="margin: -6px 0 8px 0;">${r.clinical}</div>
+            `).join('');
+            document.getElementById('dmReflexes').style.display = 'block';
+
+            // Domains
+            function fill(id, list){ document.getElementById(id).innerHTML = dmListToHTML(list); }
+            fill('dmGross', dmData.grossMotor[motorRange] || []);
+            fill('dmFine', dmData.fineMotor[motorRange] || []);
+            fill('dmVisual', dmData.visualMotor[otherRange] || []);
+            fill('dmCognitive', dmData.cognitive[otherRange] || []);
+            fill('dmLanguage', dmData.language[otherRange] || []);
+            fill('dmSocial', dmData.socialEmotional[otherRange] || []);
+            fill('dmSelfCare', dmData.selfCare[otherRange] || []);
+            document.getElementById('dmDomains').style.display = 'grid';
+        }
+
+    
+// ===== BBT Norms Data and Logic =====
+const BBT_ADULT = {
+  male: {
+    "20-24": {R:{mean:88.2,sd:8.8}, L:{mean:86.4,sd:8.5}},
+    "25-29": {R:{mean:85.0,sd:7.5}, L:{mean:84.1,sd:7.1}},
+    "30-34": {R:{mean:81.9,sd:9.0}, L:{mean:81.3,sd:8.1}},
+    "35-39": {R:{mean:81.9,sd:9.5}, L:{mean:79.8,sd:9.7}},
+    "40-44": {R:{mean:83.0,sd:8.1}, L:{mean:80.0,sd:8.8}},
+    "45-49": {R:{mean:76.9,sd:9.2}, L:{mean:75.8,sd:7.8}},
+    "50-54": {R:{mean:79.0,sd:9.7}, L:{mean:77.0,sd:9.2}},
+    "55-59": {R:{mean:75.2,sd:11.9}, L:{mean:73.8,sd:10.5}},
+    "60-64": {R:{mean:71.3,sd:8.8}, L:{mean:70.5,sd:8.1}},
+    "65-69": {R:{mean:68.5,sd:7.1}, L:{mean:67.4,sd:7.8}},
+    "70-74": {R:{mean:66.3,sd:9.2}, L:{mean:64.3,sd:9.8}},
+    "75+":   {R:{mean:63.0,sd:7.1}, L:{mean:61.3,sd:8.4}}
+  },
+  female: {
+    "20-24": {R:{mean:88.0,sd:8.3}, L:{mean:83.4,sd:7.9}},
+    "25-29": {R:{mean:86.0,sd:7.4}, L:{mean:80.9,sd:6.4}},
+    "30-34": {R:{mean:85.2,sd:7.4}, L:{mean:80.2,sd:5.6}},
+    "35-39": {R:{mean:84.8,sd:6.1}, L:{mean:83.5,sd:6.1}},
+    "40-44": {R:{mean:81.1,sd:8.2}, L:{mean:79.7,sd:8.8}},
+    "45-49": {R:{mean:82.1,sd:7.5}, L:{mean:78.3,sd:7.6}},
+    "50-54": {R:{mean:77.7,sd:10.7}, L:{mean:74.3,sd:9.9}},
+    "55-59": {R:{mean:74.7,sd:8.9}, L:{mean:73.6,sd:7.8}},
+    "60-64": {R:{mean:76.1,sd:6.9}, L:{mean:73.6,sd:6.4}},
+    "65-69": {R:{mean:72.0,sd:6.2}, L:{mean:71.3,sd:7.7}},
+    "70-74": {R:{mean:68.6,sd:7.0}, L:{mean:68.3,sd:7.0}},
+    "75+":   {R:{mean:65.0,sd:7.1}, L:{mean:63.6,sd:7.4}}
+  }
+};
+
+const BBT_CHILD = {
+  male: {
+    "6-7":  {R:{mean:54.4,sd:6.6}, L:{mean:50.7,sd:6.3}},
+    "8-9":  {R:{mean:63.4,sd:4.3}, L:{mean:60.1,sd:4.9}},
+    "10-11":{R:{mean:68.4,sd:6.9}, L:{mean:65.9,sd:6.8}},
+    "12-13":{R:{mean:74.6,sd:8.3}, L:{mean:72.4,sd:8.2}},
+    "14-15":{R:{mean:76.6,sd:8.7}, L:{mean:74.6,sd:7.9}},
+    "16-17":{R:{mean:80.3,sd:8.7}, L:{mean:77.6,sd:5.1}},
+    "18-19":{R:{mean:79.9,sd:8.9}, L:{mean:79.2,sd:8.8}}
+  },
+  female: {
+    "6-7":  {R:{mean:57.9,sd:5.3}, L:{mean:54.2,sd:5.6}},
+    "8-9":  {R:{mean:62.8,sd:5.1}, L:{mean:60.4,sd:5.2}},
+    "10-11":{R:{mean:70.0,sd:7.6}, L:{mean:67.6,sd:8.6}},
+    "12-13":{R:{mean:73.6,sd:8.1}, L:{mean:70.5,sd:6.2}},
+    "14-15":{R:{mean:75.4,sd:8.5}, L:{mean:72.1,sd:7.6}},
+    "16-17":{R:{mean:77.0,sd:9.0}, L:{mean:74.3,sd:9.1}},
+    "18-19":{R:{mean:77.9,sd:9.4}, L:{mean:76.0,sd:8.5}}
+  }
+};
+
+function bbtBinAge(age){
+  if(age>=20){
+    const bins=[[20,24],[25,29],[30,34],[35,39],[40,44],[45,49],[50,54],[55,59],[60,64],[65,69],[70,74],[75,120]];
+    for(const [a,b] of bins){ if(age>=a && age<=b) return `${a}-${b===120?"+":b}`; }
+  } else if(age>=6){
+    const bins=[[6,7],[8,9],[10,11],[12,13],[14,15],[16,17],[18,19]];
+    for(const [a,b] of bins){ if(age>=a && age<=b) return `${a}-${b}`; }
+  }
+  return null;
+}
+
+function bbtNormCdf(z){
+  const t = 1/(1+0.2316419*Math.abs(z));
+  const d = Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+  const p = 1 - d*(0.319381530*t - 0.356563782*t**2 + 1.781477937*t**3 - 1.821255978*t**4 + 1.330274429*t**5);
+  return z>=0 ? p : 1-p;
+}
+
+function bbtFmt(n,d=1){ return Number.isFinite(n)? n.toFixed(d) : "—"; }
+
+function bbtCalculate(){
+  const age = parseFloat(document.getElementById('bbtAge').value);
+  const sex = document.getElementById('bbtSex').value;
+  const hand = document.getElementById('bbtHand').value;
+  const score = parseFloat(document.getElementById('bbtScore').value);
+
+  const ageBin = bbtBinAge(age);
+  if(!Number.isFinite(age) || !Number.isFinite(score) || !sex || !ageBin){
+    document.getElementById('bbtAgeBin').textContent = ageBin || "—";
+    ['bbtRef','bbtMean','bbtSD','bbtZ','bbtPct','bbtBand'].forEach(id=>document.getElementById(id).textContent='—');
+    return;
+  }
+  const isAdult = age>=20;
+  const table = isAdult ? BBT_ADULT[sex][ageBin] : BBT_CHILD[sex][ageBin];
+  const mean = table[hand].mean;
+  const sd = table[hand].sd;
+  const z = (score - mean)/sd;
+  const pct = 100*bbtNormCdf(z);
+
+  let band = "Within expected";
+  let bandClass = "chip ok";
+  if(pct<5){ band="Very low (<5th)"; bandClass="chip bad"; }
+  else if(pct<25){ band="Below expected (5th–24th)"; bandClass="chip warn"; }
+
+  document.getElementById('bbtAgeBin').textContent = ageBin;
+  document.getElementById('bbtRef').textContent = isAdult ? 'Adult norms (Mathiowetz 1985)' : 'Pediatric norms 6–19 (Mathiowetz 1985)';
+  document.getElementById('bbtMean').textContent = bbtFmt(mean,1);
+  document.getElementById('bbtSD').textContent = bbtFmt(sd,1);
+  document.getElementById('bbtZ').textContent = bbtFmt(z,2);
+  document.getElementById('bbtPct').textContent = bbtFmt(pct,1) + '%';
+  const bandEl = document.getElementById('bbtBand');
+  bandEl.textContent = band;
+  bandEl.className = bandClass;
+}
+
+document.addEventListener('click', function(e){
+  if(e.target && e.target.id === 'bbtCalcBtn'){ bbtCalculate(); }
+});
+
+// ===== ROM Data =====
+const ROM_NORMS = {
+  'cerv_flex': {norm:57.7, src:['Apti 2023']},
+  'cerv_ext': {norm:59.1, src:['Apti 2023']},
+  'cerv_latflex': {norm:41.8, src:['Apti 2023']},
+  'cerv_rot': {norm:71.0, src:['Apti 2023']},
+  'sh_flex': {norm:160, src:['Gill 2020']},
+  'sh_ext': {norm:50, src:['Norkin & White']},
+  'sh_abd': {norm:150, src:['Gill 2020']},
+  'sh_er90': {norm:98, src:['Vairo 2012']},
+  'sh_ir90': {norm:58, src:['Vairo 2012']},
+  'el_flex': {norm:150, src:['Norkin & White']},
+  'el_ext': {norm:0, src:['Norkin & White']},
+  'fa_pron': {norm:80, src:['Norkin & White']},
+  'fa_sup': {norm:80, src:['Norkin & White']},
+  'wr_flex': {norm:80, src:['AJOT 2018']},
+  'wr_ext': {norm:70, src:['AJOT 2018']},
+  'wr_raddev': {norm:20, src:['AJOT 2018']},
+  'wr_ulndev': {norm:30, src:['AJOT 2018']},
+  'mcp_flex': {norm:90, src:['ASHT CAR 2015']},
+  'pip_flex': {norm:100, src:['ASHT CAR 2015']},
+  'dip_flex': {norm:70, src:['ASHT CAR 2015']},
+  'th_ip_flex': {norm:88, src:['Barakat 2013']},
+  'th_ip_ext': {norm:12, src:['Barakat 2013']},
+  'th_mcp_flex': {norm:60, src:['Barakat 2013']},
+  'th_mcp_ext': {norm:8.1, src:['Barakat 2013']},
+  'th_cmc_palmar_abd': {norm:61.2, src:['Barakat 2013']},
+  'th_cmc_radial_abd': {norm:62.9, src:['Barakat 2013']}
+};
+
+function renderRomRefs(srcs){
+  const ul = document.getElementById('romRefs');
+  if(!ul) return;
+  ul.innerHTML = srcs.map(s=>`<li>${s}</li>`).join('');
+}
+
+// Global calculate
+function calcROM(){
+  var key = document.getElementById('romJoint').value;
+  var measured = parseFloat(document.getElementById('romMeasured').value);
+  if(!key || !isFinite(measured)){ alert('Select a motion and enter measured ROM.'); return; }
+  if(!ROM_NORMS[key]){ alert('ROM norm not found.'); return; }
+  var norm = ROM_NORMS[key].norm;
+  var pct = Math.max(0, Math.min(100, norm>0 ? (measured/norm*100) : 100));
+  var deficit = Math.max(0, norm - measured);
+  var htmlLines = ''
+    + '<div class=\"result-item\">Normative ROM ' + norm.toFixed(1) + '°</div>'
+    + '<div class=\"result-item\">% of normal achieved ' + pct.toFixed(1) + '%</div>'
+    + '<div class=\"result-item\">Deficit ' + deficit.toFixed(1) + '°</div>';
+  document.getElementById('romNumbers').innerHTML = htmlLines;
+  var label = document.querySelector('#romJoint option[value=\"'+key+'\"]').textContent;
+  document.getElementById('romGoalText').textContent = 'Increase ' + label.toLowerCase() + ' to ' + norm.toFixed(0) + '°.';
+  document.getElementById('romResults').style.display = 'block';
+}
+window.calcROM = calcROM;
+
+
+        /* =========================
+           Handwriting Match Tool JS (integrated)
+           ========================= */
+/* ======== Core preprocessing from v2 (deskew, normalize, crop, rescale) ======== */
+const HW_SIZE = 256, HW_BASE_SIZE = 512;
+function hwShowError(msg){ const el=document.getElementById('hwError'); el.textContent=msg; el.style.display='block'; }
+function hwClearError(){ const el=document.getElementById('hwError'); el.textContent=''; el.style.display='none'; }
+function hwToGrayscale(ctx,w,h){
+  const imgData=ctx.getImageData(0,0,w,h),data=imgData.data; let sum=0,sumSq=0,min=255,max=0;
+  for(let i=0;i<data.length;i+=4){ const g=0.299*data[i]+0.587*data[i+1]+0.114*data[i+2];
+    data[i]=data[i+1]=data[i+2]=g; sum+=g; sumSq+=g*g; if(g<min)min=g; if(g>max)max=g; }
+  const n=data.length/4, mean=sum/n, std=Math.sqrt(Math.max(sumSq/n-mean*mean,1e-6));
+  return {imgData,mean,std,min,max};
+}
+function hwEstimateAngle(grayData,w,h,th){
+  const d=grayData.data; let n=0,sumX=0,sumY=0,sumXX=0,sumYY=0,sumXY=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){ const i=(y*w+x)*4,g=d[i]; if(g<th){ n++; sumX+=x; sumY+=y; sumXX+=x*x; sumYY+=y*y; sumXY+=x*y; } }
+  if(n<w*h*0.002) return 0;
+  const mx=sumX/n,my=sumY/n, mu20=sumXX/n-mx*mx, mu02=sumYY/n-my*my, mu11=sumXY/n-mx*my;
+  return 0.5*Math.atan2(2*mu11,mu20-mu02);
+}
+function hwForegroundBBox(grayData,w,h,th){
+  const d=grayData.data; let xMin=w,xMax=-1,yMin=h,yMax=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){ const i=(y*w+x)*4,g=d[i]; if(g<th){ if(x<xMin)xMin=x; if(x>xMax)xMax=x; if(y<yMin)yMin=y; if(y>yMax)yMax=y; } }
+  if(xMax<xMin||yMax<yMin) return null; return {xMin,xMax,yMin,yMax};
+}
+
+async function hwFileToDataURL(file, pageNum=1){
+  const isPdf = (file.type === 'application/pdf') || (file.name && file.name.toLowerCase().endsWith('.pdf'));
+  if(!isPdf){
+    return await new Promise((resolve,reject)=>{
+      const fr=new FileReader();
+      fr.onload=e=>resolve(e.target.result);
+      fr.onerror=()=>reject(new Error('Failed to read file'));
+      fr.readAsDataURL(file);
+    });
+  }
+  if(!window.pdfjsLib || !window.pdfjsLib.getDocument){
+    throw new Error('PDF support is not available (PDF.js failed to load). Connect to the internet and reopen the app, or provide an image instead.');
+  }
+  const ab = await file.arrayBuffer();
+  const loadingTask = window.pdfjsLib.getDocument({data: ab});
+  const pdf = await loadingTask.promise;
+  const safePage = Math.max(1, Math.min(pdf.numPages || 1, Number(pageNum)||1));
+  const page = await pdf.getPage(safePage);
+  const viewport = page.getViewport({scale: 2.0});
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(viewport.width);
+  canvas.height = Math.ceil(viewport.height);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  await page.render({canvasContext: ctx, viewport}).promise;
+  return canvas.toDataURL('image/png');
+}
+
+function hwPreprocessFile(file, destCanvasId, {invert=false, autoNormalize=true}={}){
+  return new Promise((resolve,reject)=>{
+    if(!file) return reject(new Error('No file'));
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const src=document.createElement('canvas'); src.width=src.height=HW_BASE_SIZE;
+        const sctx=src.getContext('2d'); sctx.fillStyle='#fff'; sctx.fillRect(0,0,src.width,src.height);
+        const scale=Math.min(HW_BASE_SIZE/img.width, HW_BASE_SIZE/img.height);
+        const dw=img.width*scale, dh=img.height*scale, dx=(HW_BASE_SIZE-dw)/2, dy=(HW_BASE_SIZE-dh)/2;
+        sctx.drawImage(img,dx,dy,dw,dh);
+        let gray=hwToGrayscale(sctx,src.width,src.height);
+        let th=gray.mean-0.3*gray.std; if(!isFinite(th)||th<40) th=gray.mean*0.8;
+        let angle=0; if(autoNormalize) angle=hwEstimateAngle(gray.imgData,src.width,src.height,th);
+        const rot=document.createElement('canvas'); rot.width=rot.height=HW_BASE_SIZE;
+        const rctx=rot.getContext('2d'); rctx.fillStyle='#fff'; rctx.fillRect(0,0,rot.width,rot.height);
+        rctx.translate(rot.width/2,rot.height/2); rctx.rotate(-angle); rctx.drawImage(src,-src.width/2,-src.height/2); rctx.setTransform(1,0,0,1,0,0);
+        gray=hwToGrayscale(rctx,rot.width,rot.height); th=gray.mean-0.3*gray.std; if(!isFinite(th)||th<40) th=gray.mean*0.8;
+        const bb=hwForegroundBBox(gray.imgData,rot.width,rot.height,th);
+        let bx=0,by=0,bw=rot.width,bh=rot.height;
+        if(bb){ bx=bb.xMin; by=bb.yMin; bw=bb.xMax-bb.xMin+1; bh=bb.yMax-bb.yMin+1;
+          const pad=Math.round(0.05*Math.max(bw,bh)); bx=Math.max(0,bx-pad); by=Math.max(0,by-pad);
+          bw=Math.min(rot.width-bx,bw+2*pad); bh=Math.min(rot.height-by,bh+2*pad);
+        }else{ const m=HW_BASE_SIZE*0.15; bx=by=m; bw=bh=HW_BASE_SIZE-2*m; }
+        const out=document.createElement('canvas'); out.width=out.height=HW_SIZE;
+        const octx=out.getContext('2d'); octx.fillStyle='#fff'; octx.fillRect(0,0,HW_SIZE,HW_SIZE);
+        const s2=Math.min(HW_SIZE/bw, HW_SIZE/bh), dw2=bw*s2, dh2=bh*s2, dx2=(HW_SIZE-dw2)/2, dy2=(HW_SIZE-dh2)/2;
+        octx.drawImage(rot,bx,by,bw,bh,dx2,dy2,dw2,dh2);
+        const g2=hwToGrayscale(octx,HW_SIZE,HW_SIZE), data=g2.imgData.data;
+        let gMin=g2.min,gMax=g2.max; if(gMax-gMin<20){ gMin=Math.max(0,g2.mean-60); gMax=Math.min(255,g2.mean+60); }
+        const range=Math.max(gMax-gMin,1);
+        for(let i=0;i<data.length;i+=4){ let g=data[i]; g=(g-gMin)*255/range; g=Math.max(0,Math.min(255,g)); if(invert) g=255-g; data[i]=data[i+1]=data[i+2]=g; }
+        octx.putImageData(g2.imgData,0,0);
+        const preview=document.getElementById(destCanvasId); if(preview){ const pctx=preview.getContext('2d'); pctx.clearRect(0,0,preview.width,preview.height); pctx.drawImage(out,0,0,preview.width,preview.height); }
+        resolve({ imageData:g2.imgData, canvas:out });
+      }catch(e){ reject(e); }
+    };
+    img.onerror=()=>reject(new Error('Failed to load image'));
+    (async ()=>{
+      try{
+        const pageNum = (destCanvasId==='hwModelPreview') ? (document.getElementById('hwModelPdfPage')?.value||1) :
+                        (destCanvasId==='hwStudentPreview') ? (document.getElementById('hwStudentPdfPage')?.value||1) : 1;
+        img.src = await hwFileToDataURL(file, pageNum);
+      }catch(e){ reject(e); }
+    })();
+  });
+}
+function hwComputeShiftInvariantSimilarity(a,b,maxShift){
+  const da=a.data, db=b.data, w=a.width, h=a.height; let best=Infinity;
+  for(let dy=-maxShift;dy<=maxShift;dy++){ for(let dx=-maxShift;dx<=maxShift;dx++){
+    let s=0,c=0; for(let y=0;y<h;y++){ const yb=y+dy; if(yb<0||yb>=h) continue;
+      for(let x=0;x<w;x++){ const xb=x+dx; if(xb<0||xb>=w) continue;
+        const ia=(y*w+x)*4, ib=(yb*w+xb)*4; s+=Math.abs(da[ia]-db[ib]); c++; } }
+    if(c && s/c<best) best=s/c; } }
+  return { meanDiff:best, similarity:Math.max(0,Math.min(1,1-best/255)) };
+}
+function hwBandFromSimilarity(sim){ const p=sim*100; if(p>=90)return'Very high match'; if(p>=75)return'Good match'; if(p>=60)return'Fair match'; return'Low match'; }
+
+/* ======== Letter segmentation & grading ======== */
+function binarizeToArray(imgData, w, h, threshold=200){
+  const a=new Uint8ClampedArray(w*h); const d=imgData.data;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const i=(y*w+x)*4; a[y*w+x]= d[i] < threshold ? 1 : 0; }
+  return a;
+}
+function verticalProjectionSegments(bin, w, h){
+  const colSum=new Array(w).fill(0); for(let x=0;x<w;x++){ let s=0; for(let y=0;y<h;y++) s+=bin[y*w+x]; colSum[x]=s; }
+  const segments=[]; let inRun=false,start=0; const gapMin=2, strokeMin=2;
+  for(let x=0;x<w;x++){ if(colSum[x]>strokeMin && !inRun){ inRun=true; start=x; }
+    if((colSum[x]<=strokeMin || x===w-1) && inRun){ const end=(colSum[x]<=strokeMin)?x-1:x; if(end-start>gapMin){ segments.push({x0:start,x1:end}); } inRun=false; } }
+  return segments;
+}
+function extractGlyphCanvases(imgData, w, h, segments){
+  const glyphs=[];
+  for(const seg of segments){
+    // find top/bottom within segment
+    let yTop=h, yBot=0;
+    for(let x=seg.x0;x<=seg.x1;x++){ for(let y=0;y<h;y++){ const v=imgData.data[(y*w+x)*4]; if(v<200){ if(y<yTop)yTop=y; if(y>yBot)yBot=y; } } }
+    yTop=Math.max(0,yTop-1); yBot=Math.min(h-1,yBot+1);
+    const gw=seg.x1-seg.x0+1, gh=yBot-yTop+1;
+    const c=document.createElement('canvas'); c.width=32; c.height=32;
+    const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,32,32);
+    if(gw>0 && gh>0){ const tmp=document.createElement('canvas'); tmp.width=gw; tmp.height=gh;
+      tmp.getContext('2d').putImageData(new ImageData(imgData.data.slice(0), w, h),0,0); // not used directly
+      // draw cropped region from a full canvas for accuracy
+      const full=document.createElement('canvas'); full.width=w; full.height=h; full.getContext('2d').putImageData(imgData,0,0);
+      ctx.drawImage(full, seg.x0, yTop, gw, gh, 0, 0, 32, 32);
+    }
+    glyphs.push({canvas:c, x0:seg.x0, x1:seg.x1, yTop, yBot});
+  }
+  return glyphs;
+}
+function ncc(aCtx,bCtx){ // normalized cross-correlation on 32x32 grayscale
+  const wa=32,ha=32; const a=aCtx.getImageData(0,0,wa,ha).data; const b=bCtx.getImageData(0,0,wa,ha).data;
+  let sa=0,sb=0; const n=wa*ha;
+  for(let i=0;i<n;i++){ sa+=a[i*4]; sb+=b[i*4]; }
+  const ma=sa/n, mb=sb/n;
+  let num=0, da=0, db=0;
+  for(let i=0;i<n;i++){ const va=a[i*4]-ma, vb=b[i*4]-mb; num+=va*vb; da+=va*va; db+=vb*vb; }
+  const denom=Math.sqrt(da*db)||1; const corr=num/denom; // [-1,1]
+  return (corr+1)/2; // map to [0,1]
+}
+function renderMonoTemplate(ch){ // render a monospace character template as a crude OCR baseline
+  const c=document.createElement('canvas'); c.width=32; c.height=32;
+  const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,32,32);
+  ctx.fillStyle='#000'; ctx.font='24px monospace'; ctx.textBaseline='middle'; ctx.textAlign='center';
+  ctx.fillText(ch,16,16);
+  return c;
+}
+function heuristicOCRForGlyph(glyphCanvas){
+  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,?!:-;/()\'" ';
+  let bestChar='?', bestScore=-1;
+  const gCtx=glyphCanvas.getContext('2d');
+  for(const ch of alphabet){
+    const t=renderMonoTemplate(ch), score=ncc(gCtx, t.getContext('2d'));
+    if(score>bestScore){ bestScore=score; bestChar=ch; }
+  }
+  return {char:bestChar, score:bestScore};
+}
+function levenshtein(a,b){
+  const m=a.length,n=b.length; const dp=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=0;i<=m;i++) dp[i][0]=i; for(let j=0;j<=n;j++) dp[0][j]=j;
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++){
+    const cost=a[i-1]===b[j-1]?0:1;
+    dp[i][j]=Math.min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1]+cost);
+  }
+  return dp[m][n];
+}
+
+/* ======== Main analyze pipeline ======== */
+function hwAnalyze(){
+  hwClearError();
+  const modelFile=document.getElementById('hwModelFile').files[0];
+  const studentFile=document.getElementById('hwStudentFile').files[0];
+  if(!modelFile||!studentFile){ hwShowError('Please upload both a model sample and a student sample.'); return; }
+  const invert=document.getElementById('hwInvert').checked;
+  const autoN=document.getElementById('hwAutoNormalize').checked;
+  const search=document.getElementById('hwSearchShift').checked;
+  const expected=document.getElementById('expectedText').value;
+  const useOCR=document.getElementById('enableOCR').checked;
+
+  const opts={invert,autoNormalize:autoN};
+  Promise.all([hwPreprocessFile(modelFile,'hwModelPreview',opts), hwPreprocessFile(studentFile,'hwStudentPreview',opts)]).then(([M,S])=>{
+    document.getElementById('hwPreviewCard').style.display='block';
+
+    // Visual similarity
+    const {meanDiff, similarity}=hwComputeShiftInvariantSimilarity(M.imageData,S.imageData, search?6:0);
+    const pct=(similarity*100).toFixed(1), band=hwBandFromSimilarity(similarity);
+    document.getElementById('hwSimilarity').textContent=pct+'%';
+    document.getElementById('hwBand').textContent=band;
+    document.getElementById('hwDiffMean').textContent=meanDiff.toFixed(1);
+    document.getElementById('hwResultsCard').style.display='block';
+    document.getElementById('hwDetails').textContent='Preprocessing complete (deskew + normalize + crop + rescale).';
+
+    // Letter segmentation
+    const w=HW_SIZE,h=HW_SIZE;
+    const mCtx=M.canvas.getContext('2d'), sCtx=S.canvas.getContext('2d');
+    const mGray=mCtx.getImageData(0,0,w,h), sGray=sCtx.getImageData(0,0,w,h);
+    const mSegs=verticalProjectionSegments(binarizeToArray(mGray,w,h), w, h);
+    const sSegs=verticalProjectionSegments(binarizeToArray(sGray,w,h), w, h);
+    const mGlyphs=extractGlyphCanvases(mGray,w,h,mSegs);
+    const sGlyphs=extractGlyphCanvases(sGray,w,h,sSegs);
+
+    // Determine labels: expected text > OCR > unknown
+    let labels=[];
+    if(expected && expected.length){ labels = expected.split(''); }
+    else if(useOCR){
+      labels = mGlyphs.map(g => heuristicOCRForGlyph(g.canvas).char);
+    } else {
+      labels = mGlyphs.map(_ => '?');
+    }
+
+    // Align by count (truncate to min length)
+    const L=Math.min(labels.length, sGlyphs.length, mGlyphs.length);
+    const tbody=document.querySelector('#letterTable tbody'); tbody.innerHTML='';
+    let sumLetter=0;
+    for(let i=0;i<L;i++){
+      const lab=labels[i];
+      const mC=mGlyphs[i].canvas, sC=sGlyphs[i].canvas;
+      const score = ncc(mC.getContext('2d'), sC.getContext('2d')); // 0..1
+      sumLetter += score;
+      const tr=document.createElement('tr');
+      const tdIdx=document.createElement('td'); tdIdx.textContent=String(i+1);
+      const tdLab=document.createElement('td'); tdLab.textContent=lab;
+      const tdM=document.createElement('td'); const imgM=document.createElement('img'); imgM.width=24; imgM.height=24; imgM.src=mC.toDataURL(); tdM.appendChild(imgM);
+      const tdS=document.createElement('td'); const imgS=document.createElement('img'); imgS.width=24; imgS.height=24; imgS.src=sC.toDataURL(); tdS.appendChild(imgS);
+      const tdSc=document.createElement('td'); tdSc.textContent=(score*100).toFixed(1)+'%';
+      tr.append(tdIdx,tdLab,tdM,tdS,tdSc); tbody.appendChild(tr);
+    }
+    document.getElementById('letterTable').style.display = L? 'table':'none';
+
+    // Content accuracy (if labels are known and OCR or expected provided)
+    let contentNote='';
+    if(L){
+      const modelText = labels.slice(0,L).join('');
+      let studentText = '';
+      if(useOCR){ // attempt OCR on student too
+        studentText = sGlyphs.slice(0,L).map(g => heuristicOCRForGlyph(g.canvas).char).join('');
+      } else if(expected && expected.length){
+        // assume same length; we don't OCR student; compare length only
+        studentText = expected.slice(0,L);
+      }
+      if(studentText){
+        const dist=levenshtein(modelText, studentText);
+        const maxLen=Math.max(modelText.length, studentText.length);
+        const acc=((1 - dist/Math.max(1,maxLen))*100).toFixed(1);
+        contentNote = `Content similarity (Levenshtein) between model and student: ${acc}% (distance ${dist} of ${maxLen}).`;
+      }
+    }
+    document.getElementById('contentAccuracy').textContent = contentNote;
+
+    // Summary
+    const letterAvg = L ? (sumLetter/L*100).toFixed(1) : '--';
+    const summary = [
+      'Handwriting Match Summary (Letter-level + OCR options)',
+      '------------------------------------------------------',
+      `Visual similarity: ${pct}% (${band}); mean abs diff: ${meanDiff.toFixed(1)} (0–255)`,
+      L ? `Per-letter average similarity: ${letterAvg}% over ${L} glyphs` : 'Per-letter grading unavailable (segmentation failed or no glyphs).',
+      contentNote || 'Content similarity not computed (enable OCR or provide expected text).',
+      '',
+      'Notes:',
+      '- Letter grading uses segmentation + template matching; provide expected text for best accuracy.',
+      '- OCR here is heuristic and offline (no external models). Results may be inaccurate on cursive/variable scripts.'
+    ].join('\n');
+    document.getElementById('hwSummary').textContent = summary;
+  }).catch(err=>{
+    hwShowError('Analysis failed: '+(err?.message||'Unknown error'));
+    document.getElementById('hwPreviewCard').style.display='none';
+    document.getElementById('hwResultsCard').style.display='none';
+  });
+}
+function hwClear(){
+  hwClearError();
+  document.getElementById('hwModelFile').value='';
+  document.getElementById('hwStudentFile').value='';
+  ['hwModelPreview','hwStudentPreview'].forEach(id=>{ const c=document.getElementById(id); if(c) c.getContext('2d').clearRect(0,0,c.width,c.height); });
+  document.getElementById('hwPreviewCard').style.display='none';
+  document.getElementById('hwResultsCard').style.display='none';
+  document.getElementById('hwSummary').textContent='--';
+  document.getElementById('hwDetails').textContent='';
+  const tbody=document.querySelector('#letterTable tbody'); tbody.innerHTML=''; document.getElementById('letterTable').style.display='none';
+  document.getElementById('contentAccuracy').textContent='';
+}
+
+    </script>
+</body>
+</html>
+        body{
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
+            color:var(--text);
+            background: linear-gradient(180deg, var(--bg-gradient-start), var(--bg-gradient-end)) fixed;
+            padding:28px;
+        }
+
+        .main-container{ max-width:1200px; margin:0 auto; }
+
+        .app-header{
+            background:var(--surface);
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            box-shadow:var(--shadow);
+            padding:28px 24px 18px 24px;
+            margin-bottom:22px;
+        }
+
+        .app-title{
+            font-weight:800;
+            letter-spacing:.5px;
+            text-align:center;
+            font-size:2.1rem;
+            color:var(--text);
+            margin-bottom:10px;
+        }
+
+        /* Subnote + feedback line (GLOBAL) */
+        .app-subnote{
+            text-align:center;
+            color:var(--muted);
+            font-size:.95rem;
+            line-height:1.4;
+            margin:4px auto 6px auto;
+        }
+        .app-feedback{
+            text-align:center;
+            color:var(--muted);
+            font-size:.85rem;
+            margin:0 auto 18px auto;
+        }
+
+        .app-selector{
+            display:flex;
+            justify-content:center;
+            gap:14px;
+            flex-wrap:wrap;
+        }
+
+        .app-btn{
+            border:1px solid var(--border);
+            border-radius:10px;
+            padding:12px 22px;
+            font-weight:600;
+            background:linear-gradient(180deg, #1d2430, #171b22);
+            color:var(--text);
+            cursor:pointer;
+            box-shadow: 0 6px 16px rgba(0,0,0,.35);
+            transition: transform .15s ease, box-shadow .15s ease, border-color .2s ease;
+        }
+        .app-btn:hover{
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(0,0,0,.45);
+            border-color:#3a4454;
+        }
+        .app-btn.active{
+            border-color: var(--primary);
+            box-shadow: 0 10px 24px rgba(122,162,232,.25);
+        }
+
+        .app-content{
+            display:none;
+            background:var(--surface);
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            box-shadow:var(--shadow);
+            padding:28px;
+        }
+        .app-content.active{ display:block; }
+
+        h2.section-title{
+            text-align:center;
+            font-weight:800;
+            font-size:1.4rem;
+            letter-spacing:.3px;
+            color:var(--text);
+            margin-bottom:22px;
+        }
+
+        /* Tabs */
+        .tabs{
+            display:flex;
+            gap:6px;
+            border-bottom:1px solid var(--border);
+            margin-bottom:22px;
+            overflow-x:auto;
+        }
+        .tab{
+            background:transparent;
+            border:none;
+            padding:10px 14px;
+            color:var(--muted-2);
+            font-weight:600;
+            cursor:pointer;
+            border-bottom:2.5px solid transparent;
+            transition:border-color .15s ease,color .15s ease;
+            white-space:nowrap;
+        }
+        .tab.active{
+            color:var(--primary);
+            border-bottom-color:var(--primary);
+        }
+
+        .tab-content{ display:none; }
+        .tab-content.active{ display:block; }
+
+        /* Inputs + layout */
+        .row{
+            display:grid;
+            grid-template-columns: 1fr 1fr;
+            gap:18px;
+        }
+        .input-group{ margin-bottom:16px; }
+        label{
+            display:block;
+            margin-bottom:6px;
+            color:var(--muted-2);
+            font-size:.95rem;
+            font-weight:600;
+        }
+        input, select{
+            width:100%;
+            border:1.5px solid var(--border);
+            border-radius:10px;
+            padding:10px 12px;
+            font-size:1rem;
+            background:#0f1319;
+            color:var(--text);
+            outline:none;
+            transition:border-color .15s ease, box-shadow .15s ease, background .2s ease;
+        }
+        input:focus, select:focus{
+            border-color:var(--primary);
+            box-shadow:0 0 0 3px rgba(138,180,255,.18);
+            background:#131821;
+        }
+
+        /* Action buttons */
+        .button-group{
+            display:flex;
+            gap:10px;
+            justify-content:center;
+            margin:10px 0 18px 0;
+        }
+        .toggle-btn{
+            background:#1d2430;
+            color:var(--text);
+            border:1px solid var(--border);
+            padding:10px 18px;
+            border-radius:8px;
+            cursor:pointer;
+            font-weight:600;
+        }
+        .toggle-btn.active{
+            background:#224155;
+            border-color:#2b5b79;
+            color:#dbe7ff;
+        }
+        button.primary{
+            background:linear-gradient(180deg, #263145, #1a2230);
+            color:#dfe7f3;
+            border:1px solid #2e3a4f;
+            padding:12px 22px;
+            border-radius:10px;
+            font-weight:700;
+            cursor:pointer;
+            transition: transform .15s ease, box-shadow .15s ease, border-color .2s ease;
+        }
+        button.primary:hover{
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(0,0,0,.45);
+            border-color:#3a4a63;
+        }
+
+        /* Result + cards */
+        .result{
+            background:var(--surface-alt);
+            border:1px solid var(--border);
+            border-radius:12px;
+            padding:18px;
+            margin-top:16px;
+        }
+        .result h3{
+            color:var(--primary);
+            margin-bottom:12px;
+            font-size:1.05rem;
+            letter-spacing:.2px;
+        }
+        .result-grid{
+            display:grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px,1fr));
+            gap:12px;
+        }
+        .result-item{
+            background:#141922;
+            border:1px solid var(--border);
+            border-radius:10px;
+            padding:12px;
+            text-align:center;
+        }
+        .result-value{
+            color:#d0e0ff;
+            font-size:1.3rem;
+            font-weight:800;
+        }
+        .result-label{
+            color:var(--muted);
+            font-size:.9rem;
+            margin-top:4px;
+        }
+
+        .strength-grid{
+            display:grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px,1fr));
+            gap:18px;
+            margin-bottom:12px;
+        }
+        .strength-card{
+            background:#141922;
+            border:1px solid var(--border);
+            border-radius:12px;
+            padding:18px;
+        }
+        .strength-card h4{
+            margin-bottom:12px;
+            color:var(--text);
+        }
+        .strength-value{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            background:#0f1319;
+            border:1px solid var(--border);
+            border-left:4px solid #3a6dc9;
+            border-radius:8px;
+            padding:10px 12px;
+            margin-bottom:8px;
+        }
+        .error-message{
+            background:#3a1d1f;
+            border:1px solid #5c2a2f;
+            color:#ffd6d9;
+            padding:14px;
+            border-radius:10px;
+            display:none;
+            margin-top:10px;
+        }
+
+        /* 9HPT specific visuals */
+        .peg-input-block{
+            background:#141922;
+            border:1px solid var(--border);
+            border-radius:12px;
+            padding:18px;
+            margin-bottom:16px;
+        }
+        .peg-error{
+            background:#3a1d1f;
+            border:1px solid #5c2a2f;
+            color:#ffd6d9;
+            padding:12px;
+            border-radius:10px;
+            margin-top:10px;
+            display:none;
+        }
+        .peg-results{ display:none; }
+        .peg-results.show{ display:block; }
+        .peg-result-grid{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:16px;
+        }
+        .peg-card{
+            background:#0f1319;
+            border:1px solid var(--border);
+            border-radius:12px;
+            padding:16px;
+        }
+        .peg-hand-label{
+            font-size:.72rem;
+            letter-spacing:.6px;
+            text-transform:uppercase;
+            color:var(--accent);
+            font-weight:800;
+            margin-bottom:6px;
+        }
+        .peg-value{
+            font-size:1.25rem;
+            font-weight:800;
+            color:#e7edfa;
+            margin-bottom:4px;
+        }
+        .peg-range{
+            font-size:.95rem;
+            color:var(--muted);
+        }
+        .peg-interpretation{
+            background:#0f1319;
+            border:1px solid var(--border);
+            border-radius:12px;
+            padding:16px;
+            margin-top:16px;
+        }
+        .peg-cutoffs{
+            display:grid;
+            grid-template-columns:repeat(3, 1fr);
+            gap:10px;
+            margin-top:10px;
+        }
+        .peg-cut-item{
+            background:#141922;
+            border:1px solid var(--border);
+            border-radius:10px;
+            padding:10px;
+            text-align:center;
+        }
+        .peg-cut-label{
+            font-size:.7rem;
+            text-transform:uppercase;
+            color:var(--muted);
+            margin-bottom:4px;
+        }
+        .peg-cut-value{
+            font-weight:800;
+            color:#e6e9ef;
+        }
+
+        /* References card (shared style) */
+        .references-card{
+            margin-top:18px;
+            background:#0f1319;
+            border:1px solid var(--border);
+            border-radius:12px;
+            padding:18px;
+        }
+        .references-card h3{
+            margin-bottom:8px;
+            color:var(--text);
+            font-size:1.05rem;
+        }
+        .ref-list{
+            list-style: none;
+        }
+        .ref-list li{
+            padding:10px 0;
+            border-top:1px dashed var(--border);
+            line-height:1.45;
+            color:var(--muted);
+        }
+        .ref-list li:first-child{ border-top:none; }
+
+        /* EXACT request: half-size font inside references cards */
+        .references-card.references-small .ref-list{
+            font-size:0.5rem; /* half-size */
+        }
+        .references-card.references-small h3{
+            font-size:0.75rem; /* smaller heading to match reduced body */
+            color:#cfd7e6;
+        }
+
+        /* ---------- QuickDASH specific styles (added) ---------- */
+        .qd-card{
+            background:#141922;
+            border:1px solid var(--border);
+            border-radius:12px;
+            padding:18px;
+            margin-bottom:14px;
+        }
+        .qd-scale{
+            display:grid;
+            grid-template-columns:repeat(5,1fr);
+            gap:8px;
+            margin-top:8px;
+        }
+        .qd-scale label{
+            background:#0f1319;
+            border:1px solid var(--border);
+            border-radius:8px;
+            padding:10px;
+            text-align:center;
+            color:var(--muted-2);
+            cursor:pointer;
+            user-select:none;
+        }
+        .qd-scale input{ display:none; }
+        .qd-scale input:checked + label{
+            border-color:#60a5fa;
+            color:#a5b4fc;
+        }
+        .qd-hint{ color:var(--muted); font-size:.9rem; margin-top:4px; }
+        .qd-warn{
+            background:#3f1d1d;
+            border:1px solid #7f1d1d;
+            color:#fca5a5;
+            border-radius:10px;
+            padding:12px;
+            margin-top:10px;
+            display:none;
+        }
+        .qd-pill{
+            background:#0f1319;
+            border:1px solid var(--border);
+            border-radius:10px;
+            padding:12px;
+        }
+        .qd-kpi{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+        .qd-value{ font-weight:800; color:#e2e8f0; font-size:1.1rem; }
+        .qd-note{ color:var(--muted); font-size:.9rem; }
+        .qd-copy{
+            background:#0f1319;
+            border:1px dashed #334155;
+            border-radius:10px;
+            padding:10px;
+            font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            color:#e2e8f0; overflow:auto;
+        }
+
+        /* Small screens */
+        @media (max-width:720px){
+            .row{ grid-template-columns:1fr; }
+            .peg-result-grid{ grid-template-columns:1fr; }
+        }
+    
+        /* ---------- Handwriting Match Tool (scoped) ---------- */
+        #handwritingApp .hw-badge{
+            display:inline-block;
+            padding:3px 10px;
+            border-radius:999px;
+            border:1px solid var(--border);
+            font-size:.75rem;
+            color:#cfe3ff;
+            background:#0f1319;
+        }
+        #handwritingApp .hw-table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:10px;
+        }
+        #handwritingApp .hw-table th,
+        #handwritingApp .hw-table td{
+            border:1px solid var(--border);
+            padding:6px 8px;
+            text-align:left;
+            font-size:.85rem;
+            vertical-align:top;
+        }
+        #handwritingApp .hw-table th{
+            background:#0f1319;
+            color:var(--muted-2);
+            font-weight:700;
+        }
+
+    </style>
 </head>
 <body>
     <div class="main-container">
