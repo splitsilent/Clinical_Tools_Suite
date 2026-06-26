@@ -1,0 +1,13 @@
+{
+  "name": "clinical-tools-suite-desktop",
+  "version": "1.0.0",
+  "description": "Clinical Tools Suite desktop application",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^42.5.0"
+  }
+}
