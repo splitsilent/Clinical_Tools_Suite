@@ -1,12 +1,7 @@
-Clinical Tools Suite - Static Website
+Clinical Tools Suite
 
-This is a static (no backend) website version of the Clinical Tools Suite.
-Files:
-- index.html
-- assets/icon.ico
+For desktop setup, testing, packaging and clinical references, see README.md.
 
-Run locally (optional):
-- Double-click index.html, or
-- Use a local server (recommended) e.g. `python -m http.server 8000` then open http://localhost:8000
-
-For public hosting, use any static host (GitHub Pages, Netlify, Cloudflare Pages, Vercel, etc.).
+For the static edition, run npm ci and npm run build:web with Node.js 24,
+then serve the generated dist/web directory with a local HTTP server or
+an HTTPS static host. The build includes PDF support and requires no CDN.

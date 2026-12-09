@@ -1,0 +1,104 @@
+name: Clinical Tools validation
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: Unit, browser, and dependency checks
+    concurrency:
+      group: clinical-tools-browser-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=low
+      - name: Scan repository history
+        run: |
+          set -euo pipefail
+          scan_dir="$(mktemp -d)"
+          trap 'rm -rf "$scan_dir"' EXIT
+          archive="$scan_dir/gitleaks.tar.gz"
+          curl --fail --silent --show-error --location \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output "$archive"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$scan_dir" gitleaks
+          "$scan_dir/gitleaks" git --redact --no-banner .
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:web
+
+  windows:
+    name: Windows installer and desktop checks
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Verify version tag
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $expected = 'v' + (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_NAME -ne $expected) { throw "Expected release tag $expected." }
+      - run: npm run package:desktop
+      - name: Compile Windows installer
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          & $compiler "/DAppVersion=$version" packaging/windows.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed.' }
+      - name: Install the Windows package
+        timeout-minutes: 3
+        shell: pwsh
+        run: ./packaging/test-windows-install.ps1 -Phase Install
+      - name: Test the installed desktop app
+        timeout-minutes: 4
+        shell: pwsh
+        run: |
+          $env:CTS_ELECTRON_BIN = Join-Path $env:RUNNER_TEMP "cts-install-$env:GITHUB_RUN_ID\ClinicalToolsSuite.exe"
+          node --test tests/desktop.test.cjs
+      - name: Reinstall the Windows package
+        timeout-minutes: 3
+        shell: pwsh
+        run: ./packaging/test-windows-install.ps1 -Phase Reinstall
+      - name: Uninstall the Windows package
+        if: always()
+        timeout-minutes: 3
+        shell: pwsh
+        run: ./packaging/test-windows-install.ps1 -Phase Uninstall
+      - name: Create installer checksum
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem dist/installers/*-setup-x64.exe | Select-Object -First 1
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $installer.FullName).Hash.ToLowerInvariant()
+          "$hash  $($installer.Name)" | Set-Content -Encoding ascii (Join-Path $installer.DirectoryName 'SHA256SUMS.txt')
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Clinical-Tools-Suite-Windows-x64
+          path: dist/installers/
+          if-no-files-found: error
