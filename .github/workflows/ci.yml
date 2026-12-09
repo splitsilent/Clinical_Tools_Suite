@@ -10,13 +10,12 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: clinical-tools-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   browser:
     name: Unit, browser, and dependency checks
+    concurrency:
+      group: clinical-tools-browser-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -48,6 +47,9 @@ jobs:
 
   windows:
     name: Windows installer and desktop checks
+    concurrency:
+      group: clinical-tools-windows-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: windows-2025
     timeout-minutes: 20
     steps:
