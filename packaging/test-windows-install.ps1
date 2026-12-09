@@ -20,14 +20,16 @@ if ($Phase -eq 'Uninstall') {
         Select-Object -First 1
     if (-not $installer) { throw 'Build the installer before running the install smoke test.' }
     $program = $installer.FullName
-    $arguments += @('/SP-', ('/DIR="' + $destination + '"'))
+    # The installed-app tests close their own windows. A quiet reinstall can skip Restart Manager.
+    $arguments += @('/SP-', '/NOCLOSEAPPLICATIONS', '/NORESTARTAPPLICATIONS', ('/DIR="' + $destination + '"'))
 }
 
 try {
     Write-Host "Starting $Phase using $program."
     $process = Start-Process -FilePath $program -ArgumentList $arguments -PassThru
     if (-not $process.WaitForExit(90000)) {
-        $process.Kill($true)
+        if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Tail 40 }
+        Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
         throw "The $Phase process exceeded 90 seconds."
     }
     if ($process.ExitCode -ne 0) { throw "The $Phase process exited with code $($process.ExitCode)." }
