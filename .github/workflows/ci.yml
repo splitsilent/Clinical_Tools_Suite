@@ -73,9 +73,25 @@ jobs:
           $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
           & $compiler "/DAppVersion=$version" packaging/windows.iss
           if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed.' }
-      - name: Test install, launch, reinstall, and uninstall
+      - name: Install the Windows package
+        timeout-minutes: 3
         shell: pwsh
-        run: ./packaging/test-windows-install.ps1
+        run: ./packaging/test-windows-install.ps1 -Phase Install
+      - name: Test the installed desktop app
+        timeout-minutes: 4
+        shell: pwsh
+        run: |
+          $env:CTS_ELECTRON_BIN = Join-Path $env:RUNNER_TEMP "cts-install-$env:GITHUB_RUN_ID\ClinicalToolsSuite.exe"
+          node --test tests/desktop.test.cjs
+      - name: Reinstall the Windows package
+        timeout-minutes: 3
+        shell: pwsh
+        run: ./packaging/test-windows-install.ps1 -Phase Reinstall
+      - name: Uninstall the Windows package
+        if: always()
+        timeout-minutes: 3
+        shell: pwsh
+        run: ./packaging/test-windows-install.ps1 -Phase Uninstall
       - name: Create installer checksum
         shell: pwsh
         run: |
