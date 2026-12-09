@@ -71,7 +71,8 @@ export async function renderPDF(file, pageNumber, signal) {
     canvas = globalThis.document.createElement('canvas');
     canvas.width = Math.ceil(viewport.width);
     canvas.height = Math.ceil(viewport.height);
-    rendering = page.render({ canvas, viewport, background: '#ffffff', annotationMode: pdfjs.AnnotationMode.DISABLE });
+    // Rasterize existing ink appearances without loading any interactive annotation layer.
+    rendering = page.render({ canvas, viewport, background: '#ffffff', annotationMode: pdfjs.AnnotationMode.ENABLE_FORMS });
     await Promise.race([rendering.promise, stopped]);
     return await createImageBitmap(canvas);
   } catch (error) {

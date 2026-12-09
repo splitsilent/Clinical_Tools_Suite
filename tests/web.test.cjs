@@ -182,6 +182,21 @@ test('PDFs use local workers and respect page selection, corruption, encryption 
   }
 });
 
+test('PDF samples retain the visible ink annotation appearance', { timeout: 15_000 }, async t => {
+  const { page, requests } = await openApp(t, 'Handwriting Match Tool');
+  const annotated = pdfSample([''], { ink: true });
+  await page.locator('#hwModelFile').setInputFiles(annotated);
+  await page.locator('#hwStudentFile').setInputFiles(annotated);
+  await page.locator('#hwAnalyzeButton').click();
+  try {
+    await page.locator('#hwResultsCard').waitFor({ timeout: 6000 });
+  } catch (error) {
+    throw new Error('Annotated sample could not be analyzed: ' + await page.locator('#hwError').textContent(), { cause: error });
+  }
+  assert.equal(await page.locator('#hwSimilarity').textContent(), '100.0%');
+  assert.deepEqual(requests, []);
+});
+
 test('reset clears patient controls and drops results when an in-flight PDF resumes', async t => {
   const { page } = await openApp(t, 'QuickDASH');
   await enterAnswers(page, 'qdcore', Array(10).fill(4));
