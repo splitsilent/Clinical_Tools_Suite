@@ -24,5 +24,6 @@
   "dependencies": {
     "pdfjs-dist": "6.5.438"
   },
-  "productName": "Clinical Tools Suite"
+  "productName": "Clinical Tools Suite",
+  "author": "Gage Ashby, OTR/L"
 }

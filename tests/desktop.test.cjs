@@ -11,7 +11,7 @@ const { imageSample, pdfSample } = require('./samples.cjs');
 const application = path.resolve(__dirname, '..');
 const syntheticMarker = 'CTS SYNTHETIC PATIENT QA MARKER 86743';
 
-async function launch(t) {
+async function launch(t, flags = []) {
   const profile = await mkdtemp(path.join(os.tmpdir(), 'clinical-suite-test-'));
   let app;
   t.after(async () => {
@@ -19,7 +19,7 @@ async function launch(t) {
     await rm(profile, { recursive: true, force: true, maxRetries: 3 });
   });
   const executablePath = process.env.CTS_ELECTRON_BIN;
-  const args = ['--user-data-dir=' + profile];
+  const args = ['--user-data-dir=' + profile, ...flags];
   if (!process.env.DISPLAY && process.platform === 'linux') args.push('--ozone-platform=headless', '--disable-gpu');
   if (!executablePath) args.push(application);
   app = await electron.launch({ args, executablePath, chromiumSandbox: true, timeout: 20000 });
@@ -136,4 +136,62 @@ test('Electron exposes only the sanitized write needed for explicit QuickDASH co
   assert.doesNotMatch(text, /Patient context/);
   const rendererCanRead = await page.evaluate(() => navigator.clipboard.readText().then(() => true, () => false));
   assert.equal(rendererCanRead, false);
+});
+
+test('the installed desktop exposes all eight tools and supports keyboard scoring at 125% scaling', { timeout: 45_000 }, async t => {
+  const { app, page } = await launch(t, ['--force-device-scale-factor=1.25']);
+  const outbound = [];
+  page.on('request', request => {
+    if (request.url().startsWith('http:') || request.url().startsWith('https:')) outbound.push(request.url());
+  });
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(650, 800));
+  assert.equal(await page.evaluate(() => window.devicePixelRatio), 1.25);
+
+  await page.locator('#startDate').fill('2026-02-01');
+  await page.locator('#endDate').fill('2026-03-01');
+  await page.locator('[data-action=calculateDifference]').click();
+  assert.match(await page.locator('#differenceGrid').textContent(), /1Whole months/);
+
+  await page.locator('[data-tool=handstrength]').click();
+  await page.locator('#hsAge').fill('22');
+  await page.locator('#hsGender').selectOption('male');
+  await page.locator('[data-action=calculateHandStrength]').click();
+  assert.match(await page.locator('#hsRows').textContent(), /121\.0 ± 20\.6 lb/);
+
+  await page.locator('[data-tool=pegnorms]').click();
+  await page.locator('#pegAge').fill('8');
+  await page.locator('#pegGender').selectOption('female');
+  await page.locator('[data-action=calculatePegNorms]').click();
+  assert.match(await page.locator('#pegNormsGrid').textContent(), /18\.7 ± 1\.9 s/);
+
+  await page.locator('[data-tool=bbt]').click();
+  await page.locator('#bbtAge').fill('7.5');
+  await page.locator('#bbtSex').selectOption('male');
+  await page.locator('#bbtScore').fill('55');
+  await page.locator('#bbtCalcBtn').click();
+  assert.equal(await page.locator('#bbtAgeBin').textContent(), '6–7');
+
+  await page.locator('[data-tool=rom]').click();
+  await page.locator('#romJoint').selectOption('el_ext');
+  await page.locator('#romMeasured').fill('30');
+  await page.locator('#romCalcBtn').click();
+  assert.match(await page.locator('#romNumbers').textContent(), /30° lacking extension/);
+
+  await page.locator('[data-tool=milestones]').click();
+  await page.clock.setFixedTime(new Date('2026-03-31T18:00:00Z'));
+  await page.locator('#dmBirthDate').fill('2026-01-15');
+  await page.locator('[data-action=dmCompute]').click();
+  assert.match(await page.locator('#dmChecklistAge').textContent(), /2 months/);
+  assert.equal(await page.locator('#dmDomains ul').count(), 4);
+
+  await page.locator('[data-tool=handwriting]').click();
+  assert.equal(await page.locator('#hwAnalyzeButton').isVisible(), true);
+  await page.locator('[data-tool=quickdash]').click();
+  const radio = page.locator('#qdcore_0_1');
+  await radio.focus();
+  await page.keyboard.press('Space');
+  assert.equal(await radio.isChecked(), true);
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.locator('#qdcore_0_2').isChecked(), true);
+  assert.deepEqual(outbound, []);
 });

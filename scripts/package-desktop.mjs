@@ -11,9 +11,9 @@ const staging = await mkdtemp(path.join(dist, 'app-stage-'));
 
 try {
   await mkdir(path.join(staging, 'dist'), { recursive: true });
-  const { name, productName, version, description, main } = manifest;
+  const { name, productName, version, description, main, author } = manifest;
   await Promise.all([
-    writeFile(path.join(staging, 'package.json'), JSON.stringify({ name, productName, version, description, main, private: true })),
+    writeFile(path.join(staging, 'package.json'), JSON.stringify({ name, productName, version, description, main, author, private: true })),
     cp(path.join(root, 'main.js'), path.join(staging, 'main.js')),
     cp(path.join(dist, 'web'), path.join(staging, 'dist', 'web'), { recursive: true }),
   ]);
